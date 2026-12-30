@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUU</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8E%B1</text></svg>">
+<style>
+  :root { --side: min(100vw, 100vh); --side: min(100vw, 100dvh); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0c0c; color: #a09cb7; font-family: sans-serif; cursor: none; }
+  /* The artwork is always square */
+  canvas { position: fixed; inset: 0; margin: auto; width: var(--side); height: var(--side); touch-action: none; }
+
+  /* The dot that replaces the mouse cursor */
+  #dot { position: fixed; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #fff; mix-blend-mode: difference; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; pointer-events: none; will-change: transform; z-index: 5; }
+  #dot.on { opacity: .8; visibility: visible; }
+
+  /* The settings icon */
+  #menu { position: fixed; right: 4px; top: 4px; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: #f6d09c; opacity: .13; cursor: none; display: grid; place-items: center; transition: opacity .3s; z-index: 3; }
+  #menu:hover, #menu[aria-expanded="true"] { opacity: .7; }
+  #menu:focus-visible { opacity: .9; outline: 1px solid currentColor; outline-offset: -6px; }
+  #menu svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+
+  /* The menu: midnight blue, rounded panel, quiet gold */
+  #panel {
+    --accent: #dcb27a; --acc-a: rgba(220, 178, 122, .12); --acc-b: rgba(220, 178, 122, .42); --acc-g: rgba(228, 186, 122, .2); --acc-s: rgba(222, 180, 120, .34); --acc-t: #fbe6c4;
+    --night: hsl(234 32% 8.6%); --well: hsl(234 36% 5.8%); --veil: hsl(234 50% 80% / .035); --rail: hsl(234 40% 80% / .14); --line: hsl(234 55% 82% / .085); --line2: hsl(234 55% 82% / .14);
+    position: fixed; right: 8px; top: 40px; width: min(268px, 100vw - 16px); max-height: calc(100% - 48px); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box; padding: 14px 11px 11px; z-index: 4; cursor: default; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(340px 220px at 100% 100%, rgba(222, 176, 112, .045), transparent 70%), var(--night); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px -10px #000d, inset 0 1px 0 #ffffff07;
+    color: #e2e0ec; font: 12px/1.35 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Inter, Roboto, 'Noto Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; scrollbar-width: thin; scrollbar-color: hsl(234 40% 80% / .16) transparent;
+  }
+  #panel[hidden] { display: none; }
+  #panel h2 { display: flex; align-items: center; margin: 0 0 12px 3px; font-size: 12.5px; font-weight: 300; line-height: 1; letter-spacing: .36em; text-transform: uppercase; color: #ece8f6; }
+  #panel h2::before { content: '✦'; margin-right: 11px; letter-spacing: 0; color: var(--accent); text-shadow: 0 0 10px var(--acc-g); }
+  #panel button { font: inherit; color: inherit; cursor: pointer; }
+  #panel :focus-visible { outline: 2px solid var(--acc-b); outline-offset: 1px; }
+
+  .go { --p: 0%; display: block; width: 100%; height: 32px; margin: 0 0 9px; border: 1px solid var(--acc-b); border-radius: 99px; background: linear-gradient(90deg, var(--acc-s) var(--p), transparent var(--p)); box-shadow: 0 0 16px -8px var(--acc-g); letter-spacing: .04em; font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  #panel .go { padding: 0; color: var(--accent); font-weight: 500; font-size: 12.5px; line-height: 30px; }
+  #panel .go:hover { border-color: var(--accent); color: #fff; background-color: var(--acc-a); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 9px; }
+  .two button, .seg button { min-width: 0; padding: 7px 2px; white-space: nowrap; background: var(--veil); border: 1px solid var(--line2); border-radius: 9px; }
+  .two button:hover, .seg button:hover { border-color: var(--acc-b); color: #fff; background: hsl(234 50% 80% / .065); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 0 0 9px; }
+  .seg button { padding: 5px 2px; border-radius: 8px; font-size: 11.5px; }
+  #panel .seg button[aria-pressed="true"] { background: linear-gradient(180deg, var(--acc-s), var(--acc-a)); border-color: var(--accent); color: var(--acc-t); box-shadow: 0 0 18px -7px var(--accent), inset 0 1px 0 #ffffff1c; }
+  .lb { margin: 0 2px 4px; font-size: 11px; color: #a09cb7; }
+
+  details { margin: 0 0 7px; border: 1px solid var(--line); border-radius: 12px; background: hsl(234 50% 80% / .02); }
+  details:last-child { margin: 0; }
+  summary { display: flex; align-items: center; padding: 9px 10px; font-size: 10.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #d7d3e6; cursor: pointer; list-style: none; border-radius: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ''; flex: none; width: 5px; height: 5px; margin: 0 11px 1px 3px; border: solid var(--accent); border-width: 0 1.2px 1.2px 0; transform: rotate(-45deg); transition: transform .2s; }
+  [open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+  summary:hover { color: #fff; }
+  details > div { padding: 1px 10px 7px; }
+
+  .ctl { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0 0 6px; }
+  .ctl span { font-size: 11px; color: #a09cb7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctl.mod span { color: #f1eefa; }
+  .ctl .v { width: 58px; box-sizing: border-box; padding: 0 3px; border: 1px solid transparent; border-radius: 5px; background: none; color: inherit; font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; cursor: text; }
+  .ctl .v:hover { border-color: var(--line2); }
+  #panel .ctl .v:focus { outline: none; border-color: var(--acc-b); background: var(--well); }
+  .ctl [type=range] { --p: 50%; --h: 2px; --track: linear-gradient(90deg, var(--acc-b) var(--p), var(--rail) var(--p)); grid-column: 1 / 3; width: 100%; height: 18px; margin: 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+  .ctl [type=range]:focus-visible { outline: none; }
+  [type=range]::-webkit-slider-runnable-track { height: var(--h); border-radius: 3px; background: var(--track); }
+  [type=range]::-moz-range-track { height: var(--h); border-radius: 3px; background: var(--track); }
+  [type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 10px; height: 10px; margin-top: calc(var(--h) / 2 - 5px); border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--night), 0 0 9px var(--acc-g); }
+  [type=range]::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--night); }
+  [type=range]:hover::-webkit-slider-thumb { background: #f4e2c2; }
+  [type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--night), 0 0 0 4px var(--acc-b); }
+  .hue [type=range] { --h: 6px; }
+
+  .inks { display: flex; justify-content: space-between; margin: 1px 0 10px; }
+  .inks input { width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; box-shadow: 0 0 0 1px var(--line2); transition: box-shadow .15s; }
+  .inks input:hover { box-shadow: 0 0 0 2px var(--night), 0 0 0 3px var(--acc-t); }
+  .inks input::-webkit-color-swatch-wrapper { padding: 0; }
+  .inks input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .inks input::-moz-color-swatch { border: 0; border-radius: 50%; }
+
+  .chk { display: flex; align-items: center; justify-content: space-between; margin: 1px 0 9px; padding: 6px 8px 6px 10px; border: 1px solid transparent; border-radius: 9px; background: var(--veil); font-size: 11.5px; cursor: pointer; }
+  .chk:hover { border-color: var(--line2); }
+  .chk:has(:checked) { border-color: var(--acc-b); background: var(--acc-a); color: var(--acc-t); }
+  .chk input { appearance: none; -webkit-appearance: none; position: relative; width: 28px; height: 16px; margin: 0; border: 1px solid var(--line2); border-radius: 99px; background: var(--well); cursor: pointer; transition: background .18s, border-color .18s; }
+  .chk input::after { content: ''; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #8a87a4; transition: transform .18s, background .18s; }
+  .chk input:checked { background: var(--acc-s); border-color: var(--accent); }
+  .chk input:checked::after { transform: translateX(12px); background: var(--acc-t); }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<div id="dot" aria-hidden="true"></div>
+<button id="menu" aria-label="Settings" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 3.5h12M0 8.5h12M4 1.5v4M8 6.5v4"/></svg></button>
+<div id="panel" role="group" aria-label="Settings" hidden><h2>Settings</h2></div>
+
+<script type="module">
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+const PARAMS = {
+  // Composition
+  seed: 3,
+  frame: 0.66,           // size of the artwork inside the black square
+
+  // Animation
+  flowSpeed: 1,
+  swirl: 1,
+  swirlSize: 1.15,
+  plumes: 1,
+
+  // Paint
+  pools: 2.4,
+  poolSize: 0.24,
+  streaks: 1,
+  fibers: 0.6,
+  cells: 0.6,
+  cellSize: 0.037,
+
+  // Shapes
+  dilution: 1,           // how far the current carries the shapes
+  cycle: 30,             // seconds between two returns to shape
+
+  // Colors
+  saturation: 1,
+  contrast: 1,
+  colorShift: 0.3,       // slow drift of the colors through the paint
+  hue: 0,                // turns the whole palette around the color wheel, in degrees
+
+  // Print
+  marble: 1,             // 0 = pure gradients, 1 = marbled paint
+  relief: 0.03,
+  edgeInk: 0.04,
+  grain: 0.85,
+  stipple: 0.085,        // the grain eats into the gradients
+  dust: 1,
+  glitter: 9000,
+  glitterSize: 0.62,
+  glitterBrightness: 0.95,
+  twinkle: 1.05,
+
+  // Interaction
+  stir: 1,
+  clickToPour: true,
+
+  // Resolution and export
+  detail: 1440,          // height of the artwork in the paint texture, in pixels
+  maxPixels: 2160,
+  exportSize: 1080,
+  exportSeconds: 30
+};
+
+// The inks, sampled from the reference artwork
+const INKS = [
+  ['Peach', '#f2b184'], ['Orange', '#f08a4b'], ['Red', '#ee4a3d'], ['Pink', '#e673a8'], ['Magenta', '#8e2a58'], ['Violet', '#8f5be6'],
+  ['Blue', '#2a6ca3'], ['Night', '#0e2f3d'], ['Yellow', '#ecb61b'], ['Cream', '#f6d09c'], ['Indigo', '#4a5a9e']
+];
+const [PEACH, ORANGE, RED, PINK, MAGENTA, VIOLET, BLUE, NIGHT, YELLOW, CREAM, INDIGO] = INKS.keys();
+const RAMPS = [
+  PINK, ORANGE, PEACH, ORANGE, PINK, RED, INDIGO,         // background
+  ORANGE, RED, PINK, BLUE, NIGHT, MAGENTA, PINK,          // disc
+  MAGENTA, INDIGO, PINK, RED, ORANGE, PEACH, ORANGE       // wings
+];
+
+const STEP = 1 / 60;            // simulation step, in seconds
+const MAX_STEPS = 4;            // steps per frame, at most
+const BAKE_STEPS = 8;           // the paint is resampled only once every 8 steps, so it stays crisp
+const DOMAIN = 1.16;            // the simulated area extends past the artwork, its edges stay hidden
+const MARGIN = 1.1;             // the paint layer extends a little too, so it can slide under the shapes
+const FLOW = 256;               // grid of the current
+const SHAPE = 640;              // grid of the shapes
+const DRIFT = 512;              // grid of the paint's path
+const POOLS = 768;              // colors of the pools
+const WAVES = 12, MAX_POURS = 6, MAX_LACES = 4;
+const GLITTER_SIDE = 160;
+const BASE_FLOW = 0.052;        // average speed of the current, in artwork heights per second
+
+const smoothstep = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------------------
+// WebGL 2, no library
+// ---------------------------------------------------------------------------
+const canvas = document.querySelector('canvas');
+const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+if (!gl) document.body.textContent = 'This piece needs WebGL 2.';
+canvas.addEventListener('webglcontextlost', (event) => event.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => location.reload());
+
+const floats = Boolean(gl.getExtension('EXT_color_buffer_float'));
+if (!floats) gl.getExtension('EXT_color_buffer_half_float');
+gl.getExtension('KHR_parallel_shader_compile');
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+const { RGBA16F, RG16F, RGBA8, RGB10_A2, LINEAR, NEAREST, REPEAT, MIRRORED_REPEAT, CLAMP_TO_EDGE } = gl;
+const NUMBER = floats ? gl.R32F : gl.R16F, PRECISE = floats ? gl.RGBA32F : RGBA16F;
+// 32-bit wherever the GPU can filter it: with less, outlines turn angular
+const SUPPLE = floats && gl.getExtension('OES_texture_float_linear') ? gl.RGBA32F : RGBA16F;
+
+const WORKBENCH = gl.TEXTURE0 + 31;
+function target(size, format, filter = LINEAR, wrap = CLAMP_TO_EDGE) {
+  const texture = gl.createTexture(), frame = gl.createFramebuffer();
+  gl.activeTexture(WORKBENCH);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, format, size, size);
+  for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  return { texture, frame, size };
+}
+function release(...targets) {
+  targets.forEach((t) => { if (t) { gl.deleteTexture(t.texture); gl.deleteFramebuffer(t.frame); } });
+}
+function pair(...options) {
+  return { read: target(...options), write: target(...options), swap() { [this.read, this.write] = [this.write, this.read]; } };
+}
+
+// Each texture keeps the same unit in every program, so almost nothing is rebound between passes
+const units = {}, plugged = [];
+function plug(name, { texture }) {
+  const unit = units[name];
+  if (plugged[unit] === texture) return;
+  plugged[unit] = texture;
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+}
+
+// Current uniform values, shared by every program
+const U = {
+  uTime: 0, uTau: 0, uView: 1, uSeed: 0, uClock: 0, uReturn: 1,
+  uWaves: new Float32Array(WAVES * 4), uWaveSpeed: new Float32Array(WAVES), uFlow: 0, uPush: new Float32Array(2), uPaintAge: 0,
+  uStir: 0, uStirPath: new Float32Array(4), uStirVelocity: new Float32Array(2),
+  uPourPlace: new Float32Array(MAX_POURS * 4), uPourState: new Float32Array(MAX_POURS * 4), uPourInk: new Float32Array(MAX_POURS * 4),
+  uLacePlace: new Float32Array(MAX_LACES * 4), uLaceInk: new Float32Array(MAX_LACES * 4),
+  uWeight: 0, uDirection: new Float32Array(2),
+  uInk: new Float32Array(INKS.length * 3), uRamp: new Float32Array(RAMPS.length * 3),
+  uFrame: 1, uPixels: 1, uFilmShift: new Float32Array(2), uLead: 0, uTwinkle: 0
+};
+
+// ---------------------------------------------------------------------------
+// Shaders
+// ---------------------------------------------------------------------------
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+const float D = ${DOMAIN}, DT = 1.0 / 60.0;
+`;
+
+const SCREEN = /* glsl */`
+out vec2 vUv;
+void main() {
+  vUv = vec2(gl_VertexID << 1 & 2, gl_VertexID & 2);
+  gl_Position = vec4(vUv * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+// A ring around the artwork: no black is painted where it would be covered
+const RING = /* glsl */`
+uniform float uFrame, uPixels;
+out vec2 vUv;
+void main() {
+  int k = gl_VertexID >> 1;
+  vec2 p = (vec2(k + 1 >> 1 & 1, k >> 1 & 1) - 0.5) * ((gl_VertexID & 1) == 0 ? 1.0 : uFrame - 1.0 / uPixels);
+  vUv = p + 0.5;
+  gl_Position = vec4(p * 2.0, 0.0, 1.0);
+}`;
+
+// Gradient noise, about -1..1
+const NOISE = /* glsl */`
+const uvec3 PRIMES = uvec3(1597334673u, 3812015801u, 2798796415u);
+vec3 hash3(vec3 p) {
+  uvec3 q = uvec3(ivec3(p)) * PRIMES, r = (q.x ^ q.y ^ q.z) * PRIMES;
+  r ^= r >> 15u;
+  return vec3(r) * (2.0 / 4294967295.0) - 1.0;
+}
+float corner(uint n, vec3 f) {
+  uvec3 r = n * PRIMES;
+  r ^= r >> 15u;
+  return dot(vec3(r) * (2.0 / 4294967295.0) - 1.0, f);
+}
+float noise3(vec3 p) {
+  vec3 i = floor(p), f = p - i, g = f - 1.0, u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  uvec3 a = uvec3(ivec3(i)) * PRIMES, b = a + PRIMES;
+  uint n = a.y ^ a.z, m = b.y ^ a.z, k = a.y ^ b.z, l = b.y ^ b.z;
+  return 1.25 * mix(mix(mix(corner(a.x ^ n, f), corner(b.x ^ n, vec3(g.x, f.yz)), u.x),
+                        mix(corner(a.x ^ m, vec3(f.x, g.y, f.z)), corner(b.x ^ m, vec3(g.xy, f.z)), u.x), u.y),
+                    mix(mix(corner(a.x ^ k, vec3(f.xy, g.z)), corner(b.x ^ k, vec3(g.x, f.y, g.z)), u.x),
+                        mix(corner(a.x ^ l, vec3(f.x, g.yz)), corner(b.x ^ l, g), u.x), u.y), u.z);
+}`;
+
+// Large divergence-free currents: a sum of plane waves. w = wave vector (xy), phase, amplitude / |k|
+const CURRENTS = /* glsl */`
+uniform vec4 uWaves[${WAVES}];
+vec2 wave(vec4 w, vec2 p) { return w.w * cos(dot(w.xy, p) + w.z) * vec2(w.y, -w.x); }
+vec2 currents(vec2 p) {
+  vec2 u = vec2(0.0);
+  for (int i = 0; i < ${WAVES}; i++) u += wave(uWaves[i], p);
+  return u;
+}`;
+
+// Paint: x = position in the palette, y = dark..light, z = accent,
+// w = growth: positive in an opening cell, -1 inside a pool being poured
+const PATTERN = /* glsl */`
+uniform float uSeed;
+float octave(float frequency, float footprint) { return 1.0 - smoothstep(0.12, 0.5, frequency * footprint); }
+vec3 paintPattern(vec2 p, float z, float footprint) {
+  vec3 s = vec3(uSeed * 3.17, uSeed * 1.73, z);
+  p += 0.32 * vec2(noise3(vec3(p * 1.15, 0.0) + s), noise3(vec3(p * 1.15 + 19.4, 0.0) + s));
+  float c = 0.38 + 0.80 * noise3(vec3(p * 1.25 + 5.3, 1.7) + s)
+                 + 0.26 * octave(3.4, footprint) * noise3(vec3(p * 3.4 + 2.1, 4.1) + s)
+                 + 0.17 * octave(11.0, footprint) * noise3(vec3(p * 11.0, 7.9) + s)
+                 + 0.10 * octave(31.0, footprint) * noise3(vec3(p * 31.0, 2.9) + s);
+  float v = 1.10 * noise3(vec3(p * 1.6 + 31.0, 3.3) + s)
+          + 0.55 * octave(5.2, footprint) * noise3(vec3(p * 5.2 + 12.0, 6.1) + s)
+          + 0.38 * octave(17.0, footprint) * noise3(vec3(p * 17.0 + 7.0, 1.1) + s);
+  float a = smoothstep(0.24, 0.62, noise3(vec3(p * 1.5 + 47.0, 9.2) + s) + 0.12 * noise3(vec3(p * 9.0, 5.5) + s));
+  return vec3(c, v, a);
+}`;
+
+// The current, already smoothed by a dedicated B-spline pass: one read is enough
+const SMOOTH = /* glsl */`
+uniform sampler2D tSmooth;
+vec2 velocityAt(vec2 uv) { return texture(tSmooth, uv).xy; }`;
+
+// Catmull-Rom in five reads keeps thin threads of paint sharp.
+// melt blends in a trace of blur (variance 0.73 pixel²) at no extra read: threads that are too thin fade instead of flickering
+const SHARP = /* glsl */`
+vec4 sharp(sampler2D map, vec2 uv, float melt) {
+  vec2 size = vec2(textureSize(map, 0)), st = uv * size - 0.5, i = floor(st), f = st - i;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), w12 = 1.0 - w0 - w3;
+  vec2 t0 = (i - 0.5) / size, t1 = (i + 0.5 + w2 / w12) / size, t3 = (i + 2.5) / size;
+  vec4 k = vec4(w0, w3) * w12.yxyx;
+  k = mix(k / (w12.x * w12.y + k.x + k.y + k.z + k.w), 0.2433 / vec4(1.0 + f, 2.0 - f), melt);
+  return texture(map, t1) * (1.0 - k.x - k.y - k.z - k.w)
+       + texture(map, vec2(t0.x, t1.y)) * k.x + texture(map, vec2(t1.x, t0.y)) * k.y
+       + texture(map, vec2(t3.x, t1.y)) * k.z + texture(map, vec2(t1.x, t3.y)) * k.w;
+}`;
+
+// Average paint inside one cell of the current
+const COUPLING = /* glsl */`
+uniform sampler2D tPaint;
+uniform float uPaintAge;
+vec4 paintInCell(vec2 u) {
+  vec2 c = vUv - uPaintAge / D * u;
+  const vec2 o = vec2(0.25, -0.25) / ${FLOW}.0;
+  return 0.25 * (texture(tPaint, c + o.xx) + texture(tPaint, c - o.xx) + texture(tPaint, c + o.xy) + texture(tPaint, c - o.xy));
+}`;
+
+const POURS = /* glsl */`
+uniform vec4 uPourPlace[${MAX_POURS}];   // x, y, radius, swelling per second
+uniform vec4 uPourState[${MAX_POURS}];   // age, seed, coloring per second, strength of the bands
+
+// The pool that owns point p, or -1. clearness is 0 halfway between two pools
+int poolAt(vec2 p, out float clearness) {
+  int near = -1;
+  float first = 2.0, second = 9.0;
+  for (int i = 0; i < ${MAX_POURS}; i++) {
+    if (uPourPlace[i].w <= 0.0) continue;
+    float d = length(p - uPourPlace[i].xy) / uPourPlace[i].z;
+    if (d < first) { second = first; first = d; near = i; }
+    else second = min(second, d);
+  }
+  clearness = smoothstep(0.0, 0.3, second - first);
+  return near;
+}`;
+
+const LACES = /* glsl */`
+uniform vec4 uLacePlace[${MAX_LACES}];   // x, y, radius, age
+uniform vec4 uLaceInk[${MAX_LACES}];     // seed, cell size, position in the palette, dark..light
+
+// The group of cells around p, or -1. q is the position inside the group (radius 1)
+int laceAt(vec2 p, out vec2 q) {
+  int near = -1;
+  float nearest = 3.0;
+  q = vec2(0.0);
+  for (int i = 0; i < ${MAX_LACES}; i++) {
+    if (uLacePlace[i].z <= 0.0) continue;
+    vec2 d = (p - uLacePlace[i].xy) / uLacePlace[i].z;
+    if (length(d) < nearest) { nearest = length(d); near = i; q = d; }
+  }
+  return near;
+}
+
+// The group opens like a flower, from the middle outwards: every place has its own clock
+float laceClock(int i, vec2 q) {
+  return uLacePlace[i].w - 2.2 * min(length(q), 1.5) - 1.1 * noise3(vec3(q * 2.3, uLaceInk[i].x));
+}`;
+
+// Paint at uv, TAU seconds after the last bake. The bake and the display share this code, so the bake is invisible
+const AGED = /* glsl */`
+uniform sampler2D tPaint, tDrift, tPools;
+vec4 aged(vec2 uv, vec2 source, vec2 fibers) {
+  vec4 paint = sharp(tPaint, source, 0.75 * TAU);
+  paint.xy += fibers;
+
+  // A pool takes its color gradually, over its whole area
+  if (paint.w < -0.30) {
+    vec4 pool = textureLod(tPools, source, 0.0);
+    paint.xyz = mix(paint.xyz, pool.xyz, 1.0 - exp(-TAU * pool.w * smoothstep(0.30, 0.75, -paint.w)));
+  }
+
+  // A cell first grows unseen, then its color rises slowly, denser towards the middle
+  if (paint.w > 0.02) {
+    vec2 q, p = (uv - 0.5) * D;
+    int i = laceAt(p, q);
+    float clock = i < 0 ? 0.0 : laceClock(i, q);
+    float tint = smoothstep(0.9, 5.0, clock) * (1.0 - smoothstep(9.0, 11.5, clock));
+    if (tint > 0.0) {
+      const float a = 0.0090 / D, b = 0.0210 / D;
+      float around = 0.0;
+      for (int k = 0; k < 4; k++) {
+        vec2 s = vec2(k == 0 ? 1 : k == 1 ? -1 : 0, k == 2 ? 1 : k == 3 ? -1 : 0);
+        around += 0.125 * (max(textureLod(tPaint, source + s * a, 0.0).w, 0.0) + max(textureLod(tPaint, source + s * b, 0.0).w, 0.0));
+      }
+      vec4 ink = uLaceInk[i];
+      float depth = smoothstep(0.30, 1.0, around), inside = smoothstep(0.25, 0.85, paint.w) * smoothstep(0.10, 0.42, around);
+      vec3 cell = vec3(ink.z + 0.26 * (1.0 - depth) + 0.24 * noise3(vec3(p * 8.0, ink.x)),
+                       mix(0.25, ink.w, depth) + 0.3 * noise3(vec3(p * 19.0 + 4.0, ink.x)), 0.0);
+      paint.xyz = mix(paint.xyz, cell, 1.0 - exp(-0.9 * tint * inside * TAU));
+    }
+  }
+  return paint;
+}`;
+
+// Glitter: xy = path from the birthplace, z = age, w = generation
+const GLITTER = /* glsl */`
+uniform sampler2D tGlitter;
+vec3 flakeHash(float id, float salt) { return hash3(vec3(mod(id, 240.0) + 3.0, floor(id / 240.0) + 3.0, salt + 5.0)) * 0.5 + 0.5; }
+vec2 flakeHome(float id, float generation) { return (flakeHash(id, generation).xy - 0.5) * D; }
+float flakeLife(float id) { return 13.0 + 15.0 * flakeHash(id, 700.0).x; }`;
+
+// Pressure: zero on the outer edges, so paint can leave freely
+const PRESSURE = /* glsl */`
+uniform sampler2D tPressure, tSource, tCoarse;
+float at(sampler2D map, ivec2 c) {
+  ivec2 k = clamp(c, ivec2(0), textureSize(map, 0) - 1);
+  float p = texelFetch(map, k, 0).r;
+  return k == c ? p : -p;
+}
+float around(sampler2D map, ivec2 c) {
+  return at(map, c + ivec2(1, 0)) + at(map, c - ivec2(1, 0)) + at(map, c + ivec2(0, 1)) + at(map, c - ivec2(0, 1));
+}`;
+// Two smoothing sweeps on the way down, one on the way up. Their weights and the strength of the way up
+// were tuned together: each cycle divides the error by 9
+const SOFTEN = [0.44346, 0.1361], RISE = 0.18057, LIFT = 1.026;
+
+// Dust on the black, shared by the surround and the collage
+const BLACK = /* glsl */`
+uniform sampler2D tFilm, tDust;
+uniform vec2 uFilmShift;
+uniform float uGrain, uDust;
+vec4 dust, film, grain;
+vec3 blackness() {
+  dust = texture(tDust, vUv);
+  film = texture(tFilm, vUv * (1000.0 / 1024.0) + uFilmShift);
+  grain = film - 0.5;
+  return vec3(dust.r + uGrain * (0.045 + 0.35 * dust.r) * grain.w + uDust * (dust.g * (0.16 + 1.3 * dust.r) + 0.07 * dust.b));
+}
+vec4 printed(vec3 color) { return vec4(color + (film.y - 0.5) / 255.0, 1.0); }`;
+
+// A straight edge of the collage: dot(vec3(p, 1), line) = signed distance, negative to the right of the direction of travel (y down)
+const line = (ax, ay, bx, by) => {
+  const l = Math.hypot(bx - ax, by - ay), x = (bx - ax) / l, y = (by - ay) / l;
+  return `vec3(${[y, -x, ay * x - ax * y].map((v) => v.toFixed(7)).join(', ')})`;
+};
+
+const FRAGMENTS = {
+  // --- Once ----------------------------------------------------------------
+
+  // Seamless noise tile, four independent channels
+  grain: NOISE + /* glsl */`
+float tile(vec2 p, float layer) {
+  vec2 i = floor(p), f = p - i, u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float n[4];
+  for (int k = 0; k < 4; k++) {
+    vec2 o = vec2(k & 1, k >> 1);
+    n[k] = dot(hash3(vec3(mod(i + o, 32.0) + 40.0, layer)).xy, f - o);
+  }
+  return 1.7 * mix(mix(n[0], n[1], u.x), mix(n[2], n[3], u.x), u.y);
+}
+void main() {
+  vec2 p = vUv * 32.0;
+  o = vec4(tile(p, 11.0), tile(p, 23.0), tile(p, 37.0), tile(p, 51.0));
+}`,
+
+  // Film grain: white noise, barely smoothed
+  film: NOISE + /* glsl */`
+vec4 white(vec2 c) {
+  c = mod(c, 1024.0) + 3.0;
+  return vec4(hash3(vec3(c, 91.0)), hash3(vec3(c, 17.0)).x) * 0.5 + 0.5;
+}
+void main() {
+  vec2 c = floor(gl_FragCoord.xy);
+  vec4 s = white(c) * 0.46 + 0.135 * (white(c + vec2(1, 0)) + white(c - vec2(1, 0)) + white(c + vec2(0, 1)) + white(c - vec2(0, 1)));
+  o = clamp((s - 0.5) * 1.55 + 0.5, 0.0, 1.0);
+}`,
+
+  // Dusty black: x = light, y = specks, z = scratches
+  dust: NOISE + /* glsl */`
+float specks(vec2 p, float scale, float density, float salt) {
+  vec2 g = p * scale, c = floor(g);
+  float s = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 k = c + vec2(x, y);
+    vec3 h = hash3(vec3(k + 60.0, salt)) * 0.5 + 0.5, h2 = hash3(vec3(k + 60.0, salt + 9.0)) * 0.5 + 0.5;
+    if (h.z > density) continue;
+    vec2 d = g - k - h.xy;
+    float a = 6.2832 * h2.x;
+    d = vec2(d.x * cos(a) + d.y * sin(a), (d.y * cos(a) - d.x * sin(a)) * mix(1.0, 2.4, h2.y));
+    s = max(s, smoothstep(1.0, 0.25, length(d) / mix(0.10, 0.34, h2.z * h2.z)) * mix(0.25, 1.0, h2.y * h2.y));
+  }
+  return s;
+}
+float arc(vec2 p, vec2 c, float r, float from, float to, float salt) {
+  vec2 d = p - c;
+  float a = atan(d.y, d.x);
+  float wobble = 0.004 * noise3(vec3(a * 5.0, salt, 1.0));
+  return smoothstep(0.0011, 0.0003, abs(length(d) - r - wobble)) * smoothstep(from, from + 0.2, a) * smoothstep(to, to - 0.2, a)
+       * (0.5 + 0.5 * noise3(vec3(p * 60.0, salt)));
+}
+void main() {
+  vec2 p = vUv;
+  float cloud = noise3(vec3(p * 3.0, 2.0)) + 0.6 * noise3(vec3(p * 9.0, 5.0)) + 0.5 * noise3(vec3(p * 38.0, 7.0)) + 0.5 * noise3(vec3(p * 110.0, 9.0));
+  float side = smoothstep(0.45, 1.05, p.x + 0.22 * (p.y - 0.5));
+  float light = 0.050 + 0.095 * side * side + 0.028 * smoothstep(0.4, 1.0, p.y) + 0.014 * cloud * (0.7 + 1.3 * side);
+  float patches = 0.35 + 0.65 * smoothstep(-0.5, 0.6, noise3(vec3(p * 5.0, 12.0)) + 0.5 * noise3(vec3(p * 14.0, 3.0)));
+  float s = max(max(specks(p, 150.0, 0.34, 1.0) * 0.85, specks(p, 260.0, 0.42, 2.0) * 0.65), specks(p, 80.0, 0.07, 3.0));
+  float lines = arc(p, vec2(0.35, 0.46), 0.175, 2.3, 3.14, 1.0) + arc(p, vec2(0.33, 0.47), 0.105, 2.0, 3.1, 2.0)
+              + arc(p, vec2(0.40, 0.44), 0.185, 2.5, 3.14, 3.0) + 0.8 * arc(p, vec2(0.86, 0.10), 0.24, 1.4, 2.6, 4.0);
+  o = vec4(light, s * patches, clamp(lines, 0.0, 1.0), 1.0);
+}`,
+
+  // --- At the start of a composition ---------------------------------------
+
+  startVelocity: CURRENTS + /* glsl */`
+uniform float uFlow;
+void main() { o = vec4(uFlow * currents((vUv - 0.5) * D), 0.0, 1.0); }`,
+
+  // A noise pattern carried for a while by changing currents
+  startPaint: NOISE + CURRENTS + PATTERN + /* glsl */`
+uniform float uWaveSpeed[${WAVES}];
+vec2 before(vec2 p, float t) {
+  vec2 u = vec2(0.0);
+  for (int i = 0; i < ${WAVES}; i++) u += wave(uWaves[i] + vec4(0.0, 0.0, uWaveSpeed[i] * t, 0.0), p);
+  return u;
+}
+void main() {
+  vec2 p = (vUv - 0.5) * D;
+  for (int i = 0; i < 64; i++) {
+    float t = -0.34 * float(i);
+    p -= 0.021 * before(p - 0.0105 * before(p, t), t - 0.17);
+  }
+  o = vec4(paintPattern(p, 0.0, max(length(dFdx(p)), length(dFdy(p)))), 0.0);
+}`,
+
+  startGlitter: NOISE + GLITTER + /* glsl */`
+void main() {
+  float id = floor(gl_FragCoord.y) * ${GLITTER_SIDE}.0 + floor(gl_FragCoord.x);
+  vec3 h = flakeHash(id, 730.0);
+  o = vec4(0.0, 0.0, h.x * flakeLife(id), floor(h.y * 500.0));
+}`,
+
+  // --- At every simulation step --------------------------------------------
+
+  // Advection, viscosity, large currents, plumes, mouse
+  velocity: CURRENTS + COUPLING + /* glsl */`
+uniform sampler2D tVelocity;
+uniform float uFlow, uStir;
+uniform vec2 uPush, uStirVelocity;
+uniform vec4 uStirPath;      // from, to
+void main() {
+  const vec2 e = vec2(1.0 / ${FLOW}.0, 0.0);
+  vec2 b = vUv - DT / D * texture(tVelocity, vUv).xy;
+  vec2 u = 0.4 * texture(tVelocity, b).xy + 0.15 * (texture(tVelocity, b + e).xy + texture(tVelocity, b - e).xy
+         + texture(tVelocity, b + e.yx).xy + texture(tVelocity, b - e.yx).xy);
+  vec2 p = (vUv - 0.5) * D;
+  u += (uFlow * currents(p) - u) * ${1 - Math.exp(-0.7 * STEP)};
+  u += uPush * clamp(paintInCell(u).y, -1.0, 1.0);
+
+  vec2 ab = uStirPath.zw - uStirPath.xy, d = p - uStirPath.xy;
+  d -= ab * clamp(dot(d, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+  u += (uStirVelocity - u) * uStir * exp(-dot(d, d) / 0.0052);
+  o = vec4(u, 0.0, 1.0);
+}`,
+
+  // What has to be corrected: the divergence minus the inflow of fresh paint
+  divergence: NOISE + COUPLING + POURS + LACES + /* glsl */`
+uniform sampler2D tVelocity;
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  const ivec2 top = ivec2(${FLOW - 1});
+  float inflow = 0.0, div = ${(0.5 * FLOW / DOMAIN).toFixed(6)} * (
+    texelFetch(tVelocity, min(c + ivec2(1, 0), top), 0).x - texelFetch(tVelocity, max(c - ivec2(1, 0), ivec2(0)), 0).x +
+    texelFetch(tVelocity, min(c + ivec2(0, 1), top), 0).y - texelFetch(tVelocity, max(c - ivec2(0, 1), ivec2(0)), 0).y);
+
+  vec2 p = (vUv - 0.5) * D;
+  float growth = paintInCell(texelFetch(tVelocity, c, 0).xy).w;
+  if (growth > 0.02) {
+    vec2 q;
+    int i = laceAt(p, q);
+    if (i >= 0) {
+      float clock = laceClock(i, q);
+      inflow = 0.36 * smoothstep(0.0, 3.0, clock) * (1.0 - smoothstep(5.0, 9.5, clock))
+             * smoothstep(0.05, 0.55, growth) * max(1.0 + 1.3 * noise3(vec3(q * 5.0, uLaceInk[i].x + 9.0)), 0.15);
+    }
+  }
+  if (growth < 0.0) {
+    float clearness;
+    int i = poolAt(p, clearness);
+    if (i >= 0) {
+      // Uneven swelling keeps the paint folding inside the pool
+      vec2 q = (p - uPourPlace[i].xy) / uPourPlace[i].z;
+      float uneven = 1.0 + 2.3 * noise3(vec3(q * 2.1, uPourState[i].y + uPourState[i].x * 0.30))
+                         + 1.1 * noise3(vec3(q * 5.0 + 3.0, uPourState[i].y + uPourState[i].x * 0.45));
+      inflow = uPourPlace[i].w * smoothstep(0.15, 0.65, -growth) * max(uneven, 0.0);
+    }
+  }
+  o = vec4(div - inflow);
+}`,
+
+  // Multigrid, in cell units: every level shares the same programs
+  relax: PRESSURE + /* glsl */`
+uniform float uWeight;
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  float p = texelFetch(tPressure, c, 0).r;
+  o = vec4(p + uWeight * (around(tPressure, c) - 4.0 * p - texelFetch(tSource, c, 0).r));
+}`,
+
+  // What is left to correct, handed to the next level
+  restrict: PRESSURE + /* glsl */`
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy) * 2;
+  float rest = 0.0;
+  for (int k = 0; k < 4; k++) {
+    ivec2 s = ivec2(k & 1, k >> 1), d = c + s, away = 2 * s - 1;
+    rest += texelFetch(tSource, d, 0).r + 2.0 * texelFetch(tPressure, d, 0).r - at(tPressure, d + ivec2(away.x, 0)) - at(tPressure, d + ivec2(0, away.y));
+  }
+  o = vec4(rest);
+}`,
+
+  // The first two smoothing sweeps in one pass, starting from zero
+  first: PRESSURE + /* glsl */`
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  o = vec4(-${(SOFTEN[0] + SOFTEN[1] - 4 * SOFTEN[0] * SOFTEN[1]).toFixed(7)} * texelFetch(tSource, c, 0).r - ${(SOFTEN[0] * SOFTEN[1]).toFixed(7)} * around(tSource, c));
+}`,
+
+  // Last level, 16 × 16: exact solution through the inverse matrix
+  solve: PRESSURE + /* glsl */`
+uniform sampler2D tInverse;
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  float p = 0.0;
+  for (int k = 0; k < 256; k++) p += texelFetch(tInverse, ivec2(k, c.x + 16 * c.y), 0).r * texelFetch(tSource, ivec2(k & 15, k >> 4), 0).r;
+  o = vec4(p);
+}`,
+
+  // One level back up and one smoothing sweep, in one pass
+  rise: PRESSURE + /* glsl */`
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy), k = c / 2, s = (c % 2) * 2 - 1, x = ivec2(s.x, 0), y = ivec2(0, s.y);
+  const float w = ${RISE}, m = 1.0 - 4.0 * w;
+  o = vec4(m * texelFetch(tPressure, c, 0).r + w * (around(tPressure, c) - texelFetch(tSource, c, 0).r) + ${LIFT} * (
+    + (0.5625 * m + 1.5 * w) * at(tCoarse, k) + (0.1875 * m + 0.8125 * w) * (at(tCoarse, k + x) + at(tCoarse, k + y)) + (0.0625 * m + 0.375 * w) * at(tCoarse, k + s)
+    + 0.1875 * w * (at(tCoarse, k - x) + at(tCoarse, k - y)) + 0.0625 * w * (at(tCoarse, k + x - y) + at(tCoarse, k - x + y))));
+}`,
+
+  project: PRESSURE + /* glsl */`
+uniform sampler2D tVelocity;
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  o = vec4(texelFetch(tVelocity, c, 0).xy - ${(0.5 * DOMAIN / FLOW).toFixed(9)} * vec2(at(tPressure, c + ivec2(1, 0)) - at(tPressure, c - ivec2(1, 0)),
+                                                                          at(tPressure, c + ivec2(0, 1)) - at(tPressure, c - ivec2(0, 1))), 0.0, 1.0);
+}`,
+
+  // Bicubic B-spline: a current without grid creases, twice as fine, then read everywhere in one go
+  smooth: /* glsl */`
+uniform sampler2D tVelocity;
+void main() {
+  vec2 st = vUv * ${FLOW}.0 - 0.5, i = floor(st), f = st - i, g = 1.0 - f;
+  vec2 w0 = g * g * g, w1 = 4.0 - 3.0 * f * f * (2.0 - f), w3 = f * f * f, w2 = 6.0 - w0 - w1 - w3;
+  vec2 a = w0 + w1, b = w2 + w3, ta = (i - 0.5 + w1 / a) / ${FLOW}.0, tb = (i + 1.5 + w3 / b) / ${FLOW}.0;
+  o = (a.y * (a.x * texture(tVelocity, ta) + b.x * texture(tVelocity, vec2(tb.x, ta.y)))
+     + b.y * (a.x * texture(tVelocity, vec2(ta.x, tb.y)) + b.x * texture(tVelocity, tb))) / 36.0;
+}`,
+
+  moveGlitter: NOISE + SMOOTH + GLITTER + /* glsl */`
+void main() {
+  float id = floor(gl_FragCoord.y) * ${GLITTER_SIDE}.0 + floor(gl_FragCoord.x);
+  vec4 g = texelFetch(tGlitter, ivec2(gl_FragCoord.xy), 0);
+  vec2 uv = 0.5 + (flakeHome(id, g.w) + g.xy) / D;
+  g.xy += DT * velocityAt(uv + 0.5 * DT / D * velocityAt(uv));
+  g.z += DT;
+  bool lost = any(greaterThan(abs(uv - 0.5), vec2(0.5)));
+  o = lost || g.z > flakeLife(id) ? vec4(0.0, 0.0, 0.0, mod(g.w + 1.0, 500.0)) : g;
+}`,
+
+  // Memory of the shapes: xy = distance the paint has travelled from its original place, z = agitation from the mouse.
+  // The current carries the shapes away, a gentle pull brings them back to their drawing
+  shapes: NOISE + SMOOTH + SHARP + /* glsl */`
+uniform sampler2D tShape;
+uniform float uReturn, uClock, uStir;
+uniform vec4 uStirPath;
+uniform vec2 uStirVelocity;
+void main() {
+  vec2 u = velocityAt(vUv - 0.5 * DT / D * velocityAt(vUv)), source = vUv - DT / D * u;
+  vec4 s = sharp(tShape, source, 0.0);
+  // Once formed they stay supple and smooth out the swirls; diluted, they keep all the detail of the marbling
+  float calm = 1.0 - smoothstep(0.08, 0.60, s.z), supple = smoothstep(0.25, 1.2, uReturn) * calm;
+  vec2 e = vec2(mix(1.0, 4.0, supple) / ${SHAPE}.0, 0.0);
+  s = mix(s, 0.25 * (texture(tShape, source + e) + texture(tShape, source - e) + texture(tShape, source + e.yx) + texture(tShape, source - e.yx)), mix(0.06, 0.45, supple));
+  s.xy -= DT * u;
+
+  // The more a place is shaken, the longer it takes to re-form
+  vec2 p = (vUv - 0.5) * D, ab = uStirPath.zw - uStirPath.xy, d = p - uStirPath.xy;
+  d -= ab * clamp(dot(d, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+  s.z = clamp(s.z * ${Math.exp(-STEP / 6)} + 14.0 * DT * uStir * length(uStirVelocity) * exp(-dot(d, d) / 0.016), 0.0, 1.0);
+
+  // Not every area re-forms at the same moment
+  float place = 0.45 + 1.1 * smoothstep(-0.5, 0.5, noise3(vec3(p * 1.5, uClock * 0.05)));
+  s.xy *= exp(-DT * uReturn * place * mix(0.05, 1.0, 1.0 - smoothstep(0.08, 0.60, s.z)));
+  s.xy *= min(1.0, 0.9 / max(length(s.xy), 1e-4));
+  o = vec4(s.xyz, 1.0);
+}`,
+
+  // --- Every eight steps ---------------------------------------------------
+
+  // Color of the pools for the next eight steps. q is the position inside the pool (radius 1): the pattern swells with it,
+  // and finer marbling only appears once there is room for it
+  pools: NOISE + POURS + /* glsl */`
+uniform sampler2D tPaint;
+uniform vec4 uPourInk[${MAX_POURS}];     // position in the palette, dark..light, accent, rim
+uniform float uStreaks;
+vec3 poolPaint(vec2 q, float radius, vec4 state, vec4 ink) {
+  float age = state.x, z = state.y + age * 0.14;
+  vec2 m = q * 1.05;
+  m += 0.60 * vec2(noise3(vec3(m * 1.1, z)), noise3(vec3(m * 1.1 + 7.3, z)));
+  m += 0.34 * vec2(noise3(vec3(m * 2.3 + 3.1, z + 5.0)), noise3(vec3(m * 2.3 + 11.9, z + 5.0)));
+  float wide = noise3(vec3(m * 1.5, z + 20.0)), tone = noise3(vec3(m * 1.9 + 13.0, z + 30.0));
+  float mid  = noise3(vec3(m * 4.2 + 5.0, z + 40.0)) * smoothstep(0.008, 0.030, radius / 4.2);
+  float fine = noise3(vec3(m * 10.0 + 9.0, z + 50.0)) * smoothstep(0.008, 0.030, radius / 10.0);
+  float hair = noise3(vec3(m * 23.0 + 2.0, z + 60.0)) * smoothstep(0.008, 0.030, radius / 23.0);
+  float band = noise3(vec3(state.y, age * 0.30 + wide, 3.1)), band2 = noise3(vec3(state.y, age * 0.38 + tone, 9.7));
+  float rim = ink.w * smoothstep(0.55, 1.10, length(q) + 0.35 * wide);
+  float streaks = uStreaks * mix(0.25, 1.0, smoothstep(0.015, 0.085, radius));   // a young pool is calm
+
+  vec3 paint = ink.xyz;
+  paint.x += state.w * 0.40 * band + streaks * (0.50 * wide + 0.32 * mid + 0.13 * fine + 0.07 * hair) + 0.18 * rim;
+  paint.y += state.w * 0.60 * band2 + streaks * (0.95 * tone + 0.50 * mid + 0.24 * fine + 0.12 * hair);
+  paint.z += streaks * (0.45 * noise3(vec3(m * 1.3 + 21.0, z + 70.0)) + 0.2 * mid) - 0.1;
+  paint.y = mix(paint.y, 0.6, 0.8 * rim);
+  return vec3(paint.x, clamp(paint.y, -1.1, 1.0), clamp(paint.z, 0.0, 1.0));
+}
+void main() {
+  o = vec4(0.0);
+  // Nothing to paint away from the body of a pool
+  const vec2 e = vec2(2.5, 0.0) / ${POOLS}.0;
+  if (min(min(texture(tPaint, vUv).w, min(texture(tPaint, vUv + e).w, texture(tPaint, vUv - e).w)), min(texture(tPaint, vUv + e.yx).w, texture(tPaint, vUv - e.yx).w)) > -0.02) return;
+  float clearness;
+  vec2 p = (vUv - 0.5) * D;
+  int i = poolAt(p, clearness);
+  if (i < 0) return;
+  vec2 q = (p - uPourPlace[i].xy) / uPourPlace[i].z;
+  float rate = uPourState[i].z * clearness * (1.0 - smoothstep(1.1, 1.9, length(q)));
+  if (rate > 0.0) o = vec4(poolPaint(q, uPourPlace[i].z, uPourState[i], uPourInk[i]), rate);
+}`,
+
+  // Bake: moves the paint and adds the fresh one
+  bake: '#define TAU (8.0 / 60.0)\n' + NOISE + PATTERN + SHARP + POURS + LACES + AGED + /* glsl */`
+uniform float uTime;
+void main() {
+  vec4 drift = texture(tDrift, vUv);
+  vec2 source = vUv + drift.xy, p = (vUv - 0.5) * D;
+  vec4 paint = clamp(aged(vUv, source, drift.zw), vec4(-0.5, -1.3, 0.0, -1.0), vec4(1.5, 1.2, 1.0, 1.0));
+
+  // Growing pools and cells keep a crisp outline, finished ones dissolve into the paint
+  float body = abs(paint.w);
+  if (body > 0.0) {
+    float clearness;
+    vec2 q;
+    bool growing = paint.w > 0.0 ? laceAt(p, q) >= 0 : poolAt(p, clearness) >= 0;
+    body = growing ? mix(body, smoothstep(0.22, 0.78, body), 1.0 - exp(-2.6 * TAU)) : body * exp(-1.4 * TAU);
+    paint.w = sign(paint.w) * body;
+  }
+
+  // Seeds only mark where the paint will grow, they are not visible
+  for (int i = 0; i < ${MAX_POURS}; i++) {
+    vec4 place = uPourPlace[i], state = uPourState[i];
+    if (place.w <= 0.0 || state.x > TAU + 0.008) continue;
+    vec2 q = (p - place.xy) / place.z;
+    if (length(q) < 2.5) paint.w = mix(paint.w, -1.0, smoothstep(1.4, 0.6, length(q) * (1.0 + 0.9 * noise3(vec3(q * 0.9, state.y)))));
+  }
+  for (int i = 0; i < ${MAX_LACES}; i++) {
+    vec4 place = uLacePlace[i], ink = uLaceInk[i];
+    vec2 q = p - place.xy;
+    if (place.z <= 0.0 || place.w > TAU + 0.008 || length(q) > place.z * 1.3) continue;
+    float region = length(q) / place.z + 0.55 * noise3(vec3(q * 7.0, ink.x));
+    vec2 g = q / ink.y, cell = floor(g);
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec2 k = cell + vec2(x, y);
+      vec3 h = hash3(vec3(k + 500.0, ink.x)) * 0.5 + 0.5;
+      if (region > 0.75 + 0.3 * h.z) continue;
+      paint.w = mix(paint.w, 1.0, smoothstep(1.25, 0.6, length(g - k - 0.22 - 0.56 * h.xy) / (0.14 + 0.19 * h.z * h.z)));
+    }
+  }
+
+  // New paint enters through the hidden edge, where the current runs inwards
+  vec2 edge = min(vUv, 1.0 - vUv) * D;
+  if (min(edge.x, edge.y) < 0.08) {
+    edge += 0.02 * noise3(vec3(p * 9.0, uTime * 0.3));
+    vec2 gate = (1.0 - smoothstep(0.015, 0.05, edge)) * smoothstep(0.0, 0.02, sign(vUv - 0.5) * drift.xy * D / TAU);
+    float border = max(gate.x, gate.y);
+    if (border > 0.0) paint = mix(paint, vec4(paintPattern(p * 1.7, uTime * 0.30, 0.0), 0.0), border * (1.0 - exp(-12.0 * TAU * smoothstep(0.0, 6.0, uTime))));
+  }
+  o = paint;
+}`,
+
+  // --- Every frame ---------------------------------------------------------
+
+  // Where each point was TAU seconds earlier (xy), and what the current has combed into it (zw)
+  drift: NOISE + SMOOTH + /* glsl */`
+uniform sampler2D tGrain;
+uniform float uTau, uTime, uFibers, uView, uShift;
+void main() {
+  vec2 uv = 0.5 + (vUv - 0.5) * uView, p = (uv - 0.5) * D;
+  vec2 move = -uTau / D * velocityAt(uv - 0.5 * uTau / D * velocityAt(uv)), fiber = vec2(0.0);
+  for (int i = 0; i < 3; i++) {
+    vec2 q = p + move * D * (float(i) + 0.5) / 3.0;
+    fiber += texture(tGrain, q * 2.7 + uTime * vec2(0.013, 0.009)).xy + texture(tGrain, q.yx * 1.1 - uTime * vec2(0.007, 0.011)).zw;
+  }
+  fiber *= uTau * uFibers * vec2(0.029, 0.075);
+  // For the display, z carries the slow drift of the colors
+  if (uView < 1.0) fiber.x = uShift * 0.32 * (noise3(vec3(p * 0.9, uTime * 0.07)) + 0.5 * noise3(vec3(p * 2.1 + 11.0, uTime * 0.11)));
+  o = vec4(move, fiber);
+}`,
+
+  // Paint at the current instant: x = position in the palette, y = dark..light, z = accent, w = relief
+  surface: 'uniform float uTau;\n#define TAU uTau\n' + NOISE + SHARP + LACES + AGED + /* glsl */`
+uniform float uRelief, uEdgeInk;
+void main() {
+  vec4 drift = texture(tDrift, vUv);
+  vec2 uv = 0.5 + (vUv - 0.5) * ${(MARGIN / DOMAIN).toFixed(9)}, source = uv + drift.xy;
+  vec4 paint = aged(uv, source, vec2(0.0, drift.w));
+
+  const vec2 e = vec2(0.0026 / D, 0.0);
+  vec4 r = texture(tPaint, source + e) - texture(tPaint, source - e), u = texture(tPaint, source + e.yx) - texture(tPaint, source - e.yx);
+  const vec4 HEIGHT = vec4(0.35, 0.55, 0.15, 0.0);
+  vec2 slope = vec2(dot(r, HEIGHT), dot(u, HEIGHT)) * (0.055 / 0.0052);
+  slope *= 2.0 * uRelief / (1.0 + 0.8 * length(slope));
+  o = vec4(paint.x + drift.z, paint.y - 0.8 * uEdgeInk * smoothstep(4.0, 40.0, length(vec2(r.x, u.x)) / 0.0052), paint.z,
+           (1.0 - dot(slope, vec2(-0.5, 0.7222222))) / sqrt(1.0 + dot(slope, slope)) - 1.0);
+}`,
+
+  // Separable Gaussian blur: the soft gradients of the collage
+  blur: /* glsl */`
+uniform sampler2D tMap;
+uniform vec2 uDirection;     // distance between two reads, in uv
+void main() {
+  const float W[10] = float[10](${(() => { const w = Array.from({ length: 10 }, (_, i) => Math.exp(-i * i / 28)), sum = 2 * w.reduce((a, b) => a + b) - 1; return w.map((v) => (v / sum).toFixed(8)).join(', '); })()});
+  o = W[0] * texture(tMap, vUv);
+  for (int i = 1; i < 10; i++) o += W[i] * (texture(tMap, vUv + float(i) * uDirection) + texture(tMap, vUv - float(i) * uDirection));
+}`,
+
+  // The black around the artwork
+  black: BLACK + /* glsl */`
+void main() { vec3 color = blackness(); o = printed(color); }`,
+
+  // The collage, front to back: whatever is hidden is never computed. Every shape floats on the paint
+  collage: BLACK + /* glsl */`
+uniform sampler2D tSurface, tSoft, tWide, tShape;
+uniform vec3 uInk[${INKS.length}], uRamp[${RAMPS.length}];     // OKLab
+uniform float uFrame, uPixels, uStipple, uMarble, uSaturation, uContrast;
+
+vec3 oklabToLinear(vec3 c) {
+  vec3 lms = vec3(c.x + 0.3963377774 * c.y + 0.2158037573 * c.z,
+                  c.x - 0.1055613458 * c.y - 0.0638541728 * c.z,
+                  c.x - 0.0894841775 * c.y - 1.2914855480 * c.z);
+  lms = lms * lms * lms;
+  return vec3( 4.0767416621 * lms.x - 3.3077115913 * lms.y + 0.2309699292 * lms.z,
+              -1.2684380046 * lms.x + 2.6097574011 * lms.y - 0.3413193965 * lms.z,
+              -0.0041960863 * lms.x - 0.7034186147 * lms.y + 1.7076147010 * lms.z);
+}
+
+vec2 toMap(vec2 a) { return 0.5 + vec2(a.x - 0.5, 0.5 - a.y) / ${MARGIN.toFixed(2)}; }
+
+// Material: a mix of the sharp paint (marbling) and its blurred version (gradients)
+vec4 matter(vec2 a, float sharpness) {
+  vec2 uv = toMap(a);
+  vec4 s = textureLod(tSurface, uv, 0.0), m = textureLod(tSoft, uv, 0.0);
+  m.x = 0.40 + (m.x - 0.40) * 1.25;
+  return mix(m, s, clamp(sharpness * uMarble, 0.0, 1.0));
+}
+
+vec3 painted(int ramp, float x, vec4 f, float milk, float dark) {
+  x = abs(mod(x + 1.0, 2.0) - 1.0) * 6.0;
+  float i = min(floor(x), 5.0), v = f.y * uContrast;
+  x -= i;
+  ramp += int(i);
+  vec3 lab = mix(uRamp[ramp], uRamp[ramp + 1], mix(x, x * x * (3.0 - 2.0 * x), 0.5));
+  // The accent channel of the paint carries the violet
+  lab = mix(lab, uInk[${VIOLET}], 0.72 * smoothstep(0.30, 0.95, f.z));
+  lab = mix(lab, uInk[${CREAM}], milk * smoothstep(0.15, 1.10, v));
+  lab = mix(lab, vec3(0.15, 0.004, -0.012), dark * smoothstep(0.10, 1.05, -v));
+  lab.x *= 1.0 + 0.55 * f.w;
+  return lab;
+}
+
+float gPixel, gSharp;                             // one screen pixel as the shapes see it, and its inverse
+float cover(float d) { return clamp(0.5 - d * gSharp, 0.0, 1.0); }
+vec3 lab = vec3(0.0);
+float under = 1.0;                                // how much of what lies beneath still shows
+void lay(vec3 color, float k) { lab += under * k * color; under *= 1.0 - k; }
+
+float level(vec2 uv) { return dot(textureLod(tWide, uv, 0.0).xy, vec2(9.0, 13.0)); }
+
+void main() {
+  vec3 black = blackness();
+
+  // a = position in the artwork, y down. w = the same position as seen by the shapes the current carries
+  vec2 a = vec2((vUv.x - 0.5) / uFrame + 0.5, 0.5 - (vUv.y - 0.5) / uFrame);
+  float px = 1.0 / (uFrame * uPixels), panel = clamp(0.5 - (max(abs(a.x - 0.5), abs(a.y - 0.5)) - 0.5) / px, 0.0, 1.0);
+  vec2 w = a + texture(tShape, 0.5 + vec2(a.x - 0.5, 0.5 - a.y) / D).xy * vec2(1.0, -1.0);
+  vec2 dx = dFdx(w), dy = dFdy(w);
+  gPixel = clamp(sqrt(max(dot(dx, dx), dot(dy, dy))), 0.5 * px, 0.03);
+  gSharp = 1.0 / gPixel;
+
+  float jitter = uStipple * (grain.x + 0.45 * grain.y);
+  const float CUT = 0.284;
+  bool upper = w.y < CUT;
+  float hole = cover(abs(w.y - CUT) - 0.020);     // the black cut
+
+  // Bands: the paint is pulled vertically, as with a squeegee
+  float strip = cover(max(0.126 - w.x, w.x - 0.351));
+  if (strip > 0.0) {
+    vec4 pull = matter(vec2(w.x * 1.6 + 0.05, 0.30 + 0.22 * w.y), 0.75);
+    vec3 t = smoothstep(-0.05, 1.05, (w.x - vec3(0.126, 0.206, 0.286)) / vec3(0.080, 0.080, 0.065) + 0.34 * uMarble * (pull.x - 0.4) + 1.3 * jitter);
+    // The middle band is translucent where the cut passes
+    vec3 middle = mix(mix(uInk[${CREAM}], uInk[${YELLOW}], 0.35), uInk[${PINK}], t.y), shade = vec3(1.0 + 0.07 * pull.y * uMarble, 1.0, 1.0);
+    middle = mix(middle * shade, uInk[${MAGENTA}] * vec3(0.85, 0.9, 0.9), 0.85 * hole * smoothstep(0.0, 0.9, t.y));
+    lay(mix(mix(mix(uInk[${VIOLET}], uInk[${ORANGE}], t.x) * shade, middle, cover(0.206 - w.x)), mix(uInk[${RED}], uInk[${ORANGE}], t.z) * shade, cover(0.286 - w.x)), strip);
+  }
+  hole *= under;
+
+  if (under > 0.0 && hole < 1.0) {
+    // Disc: warm heart, then pink, blue and night towards the edge, warped by the paint
+    const vec2 CENTER = vec2(0.348, 0.520);
+    const float RADIUS = 0.317;
+    vec2 c = w - CENTER;
+    float disc = cover(length(c) - RADIUS);
+    if (disc > 0.0) {
+      vec2 from = a - CENTER;
+      vec4 g = matter(0.5 + from * (1.12 - 0.18 * min(dot(from, from) / (RADIUS * RADIUS), 1.0)), 0.40);
+      float x = 0.02 + 0.52 * smoothstep(0.0, 1.05, length(c - vec2(0.03, 0.05)) / RADIUS) + 0.95 * (g.x - 0.34) + jitter;
+      vec3 color = painted(7, upper ? x + 0.42 : x, g, 0.22, 0.30);
+      if (upper) color.x *= 0.82;
+      lay(color, disc);
+    }
+
+    if (under > 0.0) {
+      vec3 at = vec3(w, 1.0);
+
+      // Yellow lines on either side of the cut
+      lay(uInk[${YELLOW}], max(cover(abs(w.y - 0.2570) - 0.0072) * step(0.42, w.x), cover(abs(w.y - 0.3112) - 0.0072) * step(w.x, 0.16)));
+
+      // Fan of black lines
+      const vec2 APEX = vec2(0.575, 0.367);
+      const float OPENING = 0.776, GAP = OPENING / 16.0;
+      vec2 r = w - APEX;
+      float outside = r.x < 0.0 ? 1.0 : max(-r.y, -dot(at, ${line(0.575, 0.367, 0.575 + Math.cos(0.776), 0.367 + Math.sin(0.776))}));
+      if (outside < 0.0019 + gPixel) {
+        float angle = atan(r.y, r.x);
+        lay(vec3(0.13, 0.0, 0.0), cover(length(r) * abs(sin(angle - clamp(floor(angle / GAP + 0.5), 0.0, 16.0) * GAP)) - 0.0019));
+      }
+
+      // Dark stripes under the wing
+      float below = dot(at, ${line(0.62, 1.015, 0.345, 0.868)});
+      lay(uInk[${NIGHT}], 0.9 * max(cover(abs(below - 0.016) - 0.006), cover(abs(below - 0.036) - 0.0035)) * smoothstep(0.32, 0.34, w.x));
+
+      // Lower wing
+      float u = dot(at, ${line(0.745, 0.530, 1.02, 0.80)});
+      float wing = cover(max(dot(at, ${line(0.30, 0.905, 0.745, 0.530)}), max(u, below)));
+      if (wing * under > 0.0) {
+        vec4 g = matter(a * 0.85 + vec2(0.02, -0.08), 0.62);
+        lay(painted(14, 0.13 - 2.7 * u + 0.40 * (g.x - 0.4) + 1.2 * jitter, g, 0.35, 0.38), wing);
+      }
+
+      // Upper wing
+      float v = dot(at, ${line(0.745, 0.530, 0.895, 0.262)});
+      wing = cover(max(v, max(dot(at, ${line(0.930, 0.262, 1.010, 0.560)}), -u)));
+      if (wing * under > 0.0) {
+        vec4 g = matter(a.yx * 0.72 + vec2(0.10, 0.12), 0.55);
+        lay(painted(14, 0.60 + 2.4 * v + 0.38 * (g.x - 0.4) + 1.2 * jitter, g, 0.18, 0.40), wing);
+      }
+
+      // Light plane of the fan
+      float sector = cover(outside);
+      if (sector * under > 0.0) {
+        vec4 g = matter(a * 0.8 + vec2(0.12, 0.05), 0.35);
+        lay(painted(0, 0.33 + 0.20 * (g.x - 0.4) + 0.6 * jitter, g, 0.9, 0.05), sector);
+      }
+
+      if (under > 0.0) {
+        // Background. The black cut shifts the material above it, like two misaligned prints
+        vec2 b = upper ? vec2(0.10 + 0.86 * a.x, 0.34 + a.y) : a;
+        vec4 f = matter(b, 0.62);
+
+        // Red threads: contour lines of the blurred paint
+        float where = max(smoothstep(0.42, 0.75, a.x) * smoothstep(0.30, 0.20, w.y), smoothstep(0.30, 0.06, a.x) * smoothstep(0.66, 0.88, a.y));
+        if (where > 0.0) {
+          vec2 m = toMap(b);
+          float l = level(m), e = px / ${MARGIN.toFixed(2)};
+          float slope = max(abs(level(m + vec2(upper ? 0.86 * e : e, 0.0)) - l) + abs(level(m + vec2(0.0, e)) - l), 1e-4);
+          lay(uInk[${RED}] * vec3(0.92, 1.0, 1.0), 0.42 * where * clamp(1.1 - abs(fract(l) - 0.5) / slope, 0.0, 1.0) * smoothstep(0.9, 0.3, slope));
+        }
+
+        // Blue stripes
+        float row = (w.y - 0.028) / 0.0247;
+        if (row > 0.0 && row < 9.0 && w.x > 0.33)
+          lay(uInk[${BLUE}] + vec3(0.06, 0.0, 0.0), 0.80 * cover(abs(fract(row) - 0.5) * 0.0247 - 0.0042) * smoothstep(0.681, 0.351, w.x + 0.05 * f.x + 0.10 * grain.z));
+
+        lay(painted(0, 0.36 + 0.82 * (f.x - 0.38) + jitter, f, 0.50, 0.34), 1.0);
+      }
+    }
+  }
+
+  vec3 color = vec3(0.0);
+  float seen = panel * (1.0 - hole);
+  if (seen > 0.0) {
+    lab /= max(1.0 - under, 1e-3);
+    lab.yz *= uSaturation;
+    color = clamp(oklabToLinear(lab), 0.0, 1.0);
+    color = mix(12.92 * color, 1.055 * pow(max(color, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, color));
+    color += uGrain * mix(0.7, 1.0, smoothstep(0.05, 0.3, dot(color, vec3(0.3, 0.6, 0.1)))) * (0.20 * grain.w + 0.10 * grain.xyz);
+    color += uDust * 0.24 * dust.g * (1.0 - color);
+  }
+  o = printed(mix(black, color, seen));
+}`
+};
+
+// The glitter: silvery dust carried by the current, drawn as points
+const FLAKE_VERTEX = NOISE + SMOOTH + GLITTER + /* glsl */`
+uniform float uTime, uLead, uTwinkle, uPixels, uFrame, uFlakeSize, uShine;
+flat out vec4 vShape;       // direction, narrowing, radius in pixels
+flat out vec3 vColor;
+flat out float vPoint, vAlpha, vGlow;
+void main() {
+  float id = float(gl_VertexID);
+  vec4 g = texelFetch(tGlitter, ivec2(gl_VertexID % ${GLITTER_SIDE}, gl_VertexID / ${GLITTER_SIDE}), 0);
+  vec3 a = flakeHash(id, 710.0), b = flakeHash(id, 720.0);
+  float life = flakeLife(id);
+  vec2 home = flakeHome(id, g.w), p = home + g.xy;
+  if (max(abs(p.x), abs(p.y)) > 0.52) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }     // outside the artwork
+  // Flakes are born in drifts, which the current then pulls into ribbons
+  float drift = smoothstep(-0.20, 0.32, noise3(vec3(home * 2.6, (uTime - g.z) * 0.05 + 7.0)) + 0.45 * noise3(vec3(home * 7.0, (uTime - g.z) * 0.05)));
+  vec2 u = velocityAt(0.5 + p / D);
+  p += u * uLead;
+  gl_Position = vec4(2.0 * uFrame * p, 0.0, 1.0);
+
+  // A flake flashes when it turns its face to the light. The current tilts it as well,
+  // and a slow sheen wanders over the paint, so neighbours light up together
+  vec2 sheen = vec2(noise3(vec3(p * 2.4, uTwinkle * 0.10)), noise3(vec3(p * 2.4 + 9.0, uTwinkle * 0.10)));
+  vec2 tilt = vec2(sin(6.2832 * a.x + uTwinkle * (0.5 + 1.3 * a.y)), sin(6.2832 * a.z + uTwinkle * (0.4 + 1.1 * b.x))) * 0.85 + 5.0 * u + 1.3 * sheen;
+  vec2 miss = tilt - vec2(-0.25, 0.35);
+  float flash = exp(-4.5 * dot(miss, miss));
+  float fade = smoothstep(0.0, 2.5, g.z) * (1.0 - smoothstep(life - 2.5, life, g.z)) * mix(0.10, 1.0, drift);
+
+  float diameter = uFlakeSize * uPixels * uFrame * mix(0.0015, 0.0054, b.z * b.z * b.z), drawn = max(diameter, 1.4);
+  vShape = vec4(cos(6.2832 * b.x), sin(6.2832 * b.x), mix(1.0, 0.45, min(length(tilt - 1.3 * sheen), 1.0)), 0.5 * drawn);
+  vPoint = 2.6 * drawn + 4.0;
+  gl_PointSize = vPoint;
+
+  // Each one has a slightly different metal, a flash is almost white
+  vec3 metal = mix(vec3(0.97, 0.93, 0.88), 0.55 + 0.45 * cos(6.2832 * (a.y + 0.3 * tilt.x + vec3(0.0, 0.33, 0.67))), 0.22);
+  float strength = min(uShine, 1.0) * fade * mix(1.0, 0.60, b.y) * min(diameter * diameter / (drawn * drawn), 1.0);
+  vColor = min(metal * mix(0.92, 1.10, flash) + 0.22 * flash * flash * flash * uShine, 1.0);
+  vAlpha = strength * mix(0.32, 1.0, flash);
+  vGlow = strength * flash * flash * 0.34 * uShine;
+  if (fade * uShine <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+const FLAKE = /* glsl */`
+flat in vec4 vShape;
+flat in vec3 vColor;
+flat in float vPoint, vAlpha, vGlow;
+out vec4 o;
+void main() {
+  vec2 p = (gl_PointCoord - 0.5) * vPoint;
+  float glow = vGlow * max(1.0 - 2.0 * length(p) / vPoint, 0.0);
+  vec2 q = abs(vec2(dot(p, vShape.xy) / vShape.z, dot(p, vec2(-vShape.y, vShape.x))));
+  float alpha = vAlpha * smoothstep(0.55, -0.55, max(q.x * 0.866 + q.y * 0.5, q.y) - vShape.w);
+  o = vec4(vColor * (alpha + glow), alpha);
+}`;
+
+// ---------------------------------------------------------------------------
+// Programs and passes
+// ---------------------------------------------------------------------------
+function build(fragment, vertex) {
+  const id = gl.createProgram();
+  for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, HEAD + code);
+    gl.compileShader(shader);
+    gl.attachShader(id, shader);
+  }
+  gl.linkProgram(id);
+  return { id, uniforms: [] };
+}
+
+// Every program is launched at once so the GPU driver compiles them in parallel; they are only queried afterwards
+const passes = Object.fromEntries(Object.entries(FRAGMENTS).map(([name, code]) => [name, build('in vec2 vUv;\nout vec4 o;\n' + code, name === 'black' ? RING : SCREEN)]));
+passes.flakes = build(FLAKE, FLAKE_VERTEX);
+
+const SETTERS = { [gl.FLOAT]: 'uniform1fv', [gl.FLOAT_VEC2]: 'uniform2fv', [gl.FLOAT_VEC3]: 'uniform3fv', [gl.FLOAT_VEC4]: 'uniform4fv' };
+for (const [name, pass] of Object.entries(passes)) {
+  if (!gl.getProgramParameter(pass.id, gl.LINK_STATUS)) throw new Error(name + ' : ' + gl.getProgramInfoLog(pass.id) + gl.getAttachedShaders(pass.id).map((s) => gl.getShaderInfoLog(s)).join(''));
+  gl.useProgram(pass.id);
+  for (let i = gl.getProgramParameter(pass.id, gl.ACTIVE_UNIFORMS); i--;) {
+    const info = gl.getActiveUniform(pass.id, i), at = gl.getUniformLocation(pass.id, info.name), key = info.name.replace('[0]', '');
+    if (info.type === gl.SAMPLER_2D) gl.uniform1i(at, units[key] ??= Object.keys(units).length);
+    else pass.uniforms.push({ key, at, set: info.type === gl.FLOAT && info.size === 1 ? 'uniform1f' : SETTERS[info.type] });
+  }
+}
+
+let current = null;
+function use(pass) {
+  if (current !== pass) gl.useProgram((current = pass).id);
+  for (const u of pass.uniforms) gl[u.set](u.at, U[u.key]);
+}
+// Fills the whole target. Clearing it first tells the GPU not to read the old image back
+function draw(pass, to, rows = to.size) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, to.frame);
+  gl.viewport(0, 0, to.size, rows);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  use(pass);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function wipe(to) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, to.frame);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+}
+
+// ---------------------------------------------------------------------------
+// Textures
+// ---------------------------------------------------------------------------
+const grain = target(512, RGBA16F, LINEAR, REPEAT), film = target(1024, RGBA8, LINEAR, REPEAT), dust = target(2048, RGB10_A2);
+draw(passes.grain, grain);
+draw(passes.film, film);
+draw(passes.dust, dust);
+
+const velocity = pair(FLOW, RG16F), smooth = target(FLOW * 2, RG16F);
+const shape = pair(SHAPE, SUPPLE), drift = target(DRIFT, RGBA16F), pools = target(POOLS, RGBA16F);
+const soft = pair(256, RGBA16F, LINEAR, MIRRORED_REPEAT), wide = pair(128, RGBA16F, LINEAR, MIRRORED_REPEAT);
+const glitter = pair(GLITTER_SIDE, PRECISE, NEAREST);
+const grid = [1, 2, 4, 8, 16].map((k) => ({ source: target(FLOW / k, NUMBER, NEAREST), pressure: pair(FLOW / k, NUMBER, NEAREST) }));
+
+// Exact inverse of the Laplacian on the 16 × 16 grid, from its eigenmodes (sines)
+const inverse = target(256, gl.R32F, NEAREST);
+{
+  const N = 16, n = [...Array(N).keys()], values = new Float32Array(N ** 4);
+  const mode = n.map((k) => n.map((i) => Math.sin(Math.PI * (k + 1) * (i + 0.5) / N) * Math.sqrt((k === N - 1 ? 1 : 2) / N)));
+  const rate = n.map((k) => 2 - 2 * Math.cos(Math.PI * (k + 1) / N));
+  for (const l of n) for (const i of n) for (const x of n) {
+    const row = n.reduce((sum, k) => sum + mode[k][i] * mode[k][x] / (rate[k] + rate[l]), 0);
+    for (let j = 0; j < N; j++) for (let y = 0; y < N; y++) values[(j * N + i) * 256 + y * N + x] -= row * mode[l][j] * mode[l][y];
+  }
+  gl.activeTexture(WORKBENCH);
+  gl.bindTexture(gl.TEXTURE_2D, inverse.texture);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RED, gl.FLOAT, values);
+}
+
+// These textures never move
+for (const [name, map] of Object.entries({ tGrain: grain, tFilm: film, tDust: dust, tSmooth: smooth, tDrift: drift, tPools: pools, tSoft: soft.read, tWide: wide.read, tInverse: inverse })) plug(name, map);
+
+let paint = null;               // pair
+let surface = null;             // the paint at the current instant, at screen resolution
+let side = 1, exporting = false;
+
+function layout() {
+  side = Math.max(Math.min(innerWidth, innerHeight), 1);
+  const pixels = exporting ? PARAMS.exportSize : Math.round(Math.min(side * Math.min(devicePixelRatio || 1, 2), PARAMS.maxPixels));
+  if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+  U.uPixels = pixels;
+  U.uFrame = PARAMS.frame;
+
+  const size = Math.round(pixels * PARAMS.frame * MARGIN);
+  if (surface?.size !== size) {
+    release(surface);
+    plug('tSurface', surface = target(size, RGBA16F, LINEAR, MIRRORED_REPEAT));
+  }
+  const detail = Math.min(Math.round(PARAMS.detail * DOMAIN), gl.getParameter(gl.MAX_TEXTURE_SIZE)), old = paint;
+  if (old?.read.size !== detail) {
+    paint = pair(detail, RGBA16F);
+    if (old) {                  // the current paint moves to the new size
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, old.read.frame);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, paint.read.frame);
+      gl.blitFramebuffer(0, 0, old.read.size, old.read.size, 0, 0, detail, detail, gl.COLOR_BUFFER_BIT, LINEAR);
+      release(old.read, old.write);
+    }
+    plug('tPaint', paint.read);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Composition
+// ---------------------------------------------------------------------------
+function createRandom(seed) {
+  let a = (seed * 2654435761) >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let random = createRandom(PARAMS.seed);
+const between = (a, b) => a + (b - a) * random();
+
+const waveBase = Array.from({ length: WAVES }, () => ({ angle: 0, length: 1, weight: 1 }));
+
+function createWaves() {
+  waveBase.forEach((wave, i) => {
+    wave.angle = (i * 0.61803 + 0.25 * random()) * Math.PI * 2;
+    wave.length = 1.75 * Math.pow(0.30, i / (WAVES - 1)) * between(0.9, 1.1);
+    wave.weight = Math.pow(wave.length, 0.55);
+    U.uWaves[i * 4 + 2] = between(0, Math.PI * 2);
+    U.uWaveSpeed[i] = (random() < 0.5 ? -1 : 1) * between(0.08, 0.22);
+  });
+  const norm = Math.sqrt(2 / waveBase.reduce((sum, wave) => sum + wave.weight ** 2, 0));
+  waveBase.forEach((wave) => { wave.weight *= norm; });
+  updateWaveSize();
+}
+
+function updateWaveSize() {
+  waveBase.forEach((wave, i) => {
+    const k = Math.PI * 2 / (wave.length * PARAMS.swirlSize);
+    U.uWaves[i * 4] = Math.cos(wave.angle) * k;
+    U.uWaves[i * 4 + 1] = Math.sin(wave.angle) * k;
+    U.uWaves[i * 4 + 3] = wave.weight / k;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Pools and cells: spots of paint that swell and push the old paint aside
+// ---------------------------------------------------------------------------
+const pours = Array.from({ length: MAX_POURS }, () => ({ active: false, x: 0, y: 0, age: 0, duration: 1, area: 0, flux: 0 }));
+const laces = Array.from({ length: MAX_LACES }, () => ({ active: false, x: 0, y: 0, age: 0 }));
+let pourTimer = 0, laceTimer = 0, inkCounter = 0;
+
+const SEED_RADIUS = 0.011;      // a pool starts from an invisible spot of this size
+const SWELL_LIMIT = 2;          // fastest swelling, per second: no sudden jump at the start
+
+function startPour(x, y, scale = 1) {
+  const index = pours.findIndex((pour) => !pour.active);
+  if (index < 0) return;
+  const pour = pours[index];
+  if (x === undefined) {
+    // The candidate farthest from the other pools wins
+    let best = -1;
+    for (let i = 0; i < 10; i++) {
+      const cx = between(-0.52, 0.52), cy = between(-0.52, 0.52);
+      let distance = 1;
+      pours.forEach((other) => { if (other.age > 0) distance = Math.min(distance, Math.hypot(other.x - cx, other.y - cy)); });
+      if (distance > best) { best = distance; x = cx; y = cy; }
+    }
+  }
+  const radius = PARAMS.poolSize * between(0.6, 1.35) * scale, duration = between(7, 12) * Math.sqrt(scale);
+  Object.assign(pour, { active: true, x, y, age: 0, duration, area: Math.PI * SEED_RADIUS ** 2, flux: Math.PI * radius * radius / (duration - 2.8) });
+
+  // The golden ratio spreads colors evenly along the palette
+  inkCounter = (inkCounter + 0.61803) % 1;
+  const kind = random();
+  const tone = kind < 0.36 ? between(-1.0, -0.65) : kind < 0.62 ? between(0.25, 0.7) : between(-0.25, 0.2);
+  U.uPourInk.set([0.04 + 0.92 * inkCounter, tone, random() < 0.18 ? 0.75 : 0.05, between(0.3, 1)], index * 4);
+  U.uPourState.set([0, between(0, 90), 0, between(0.4, 1)], index * 4);
+}
+
+function startLace() {
+  const index = laces.findIndex((lace) => !lace.active);
+  if (index < 0) return;
+  const lace = Object.assign(laces[index], { active: true, age: 0, x: between(-0.45, 0.45), y: between(-0.42, 0.42) });
+  U.uLacePlace.set([lace.x, lace.y, between(0.12, 0.22), 0], index * 4);
+  U.uLaceInk.set([Math.floor(between(1, 900)), PARAMS.cellSize * between(0.75, 1.3), random() < 0.6 ? between(-0.1, 0.22) : random(), random() < 0.65 ? between(-0.72, -0.35) : between(0.2, 0.6)], index * 4);
+}
+
+// Pools and cells float with the large currents
+function floatSpot(spot) {
+  const w = U.uWaves, speed = 0.9 * BASE_FLOW * PARAMS.swirl * STEP;
+  let ux = 0, uy = 0;
+  for (let i = 0; i < WAVES * 4; i += 4) {
+    const a = w[i + 3] * Math.cos(w[i] * spot.x + w[i + 1] * spot.y + w[i + 2]);
+    ux += a * w[i + 1];
+    uy -= a * w[i];
+  }
+  spot.x += ux * speed;
+  spot.y += uy * speed;
+}
+
+function updatePours() {
+  if (PARAMS.pools > 0 && (pourTimer -= STEP) <= 0) {
+    startPour();
+    pourTimer = 8 / PARAMS.pools * between(0.6, 1.4);
+  }
+  const place = U.uPourPlace, inks = U.uPourState;
+  pours.forEach((pour, i) => {
+    const at = i * 4;
+    if (pour.active && pour.age >= pour.duration) pour.active = false;
+    if (!pour.active) { place[at + 3] = inks[at + 2] = 0; return; }
+    pour.age += STEP;
+    floatSpot(pour);
+    // Exponential growth first, then a steady flow of paint
+    const fade = 1 - smoothstep(pour.duration - 2.2, pour.duration, pour.age);
+    const swelling = smoothstep(0, 0.6, pour.age) * fade / (1 / SWELL_LIMIT + pour.area / pour.flux);
+    pour.area *= Math.exp(swelling * STEP);
+    place[at] = pour.x;
+    place[at + 1] = pour.y;
+    place[at + 2] = Math.sqrt(pour.area / Math.PI);
+    place[at + 3] = Math.max(swelling, 1e-5);
+    inks[at] = pour.age;
+    inks[at + 2] = (0.45 + 2.4 * Math.exp(-0.5 * pour.age)) * smoothstep(0, 0.9, pour.age) * fade;
+  });
+
+  if (PARAMS.cells > 0 && (laceTimer -= STEP) <= 0) {
+    startLace();
+    laceTimer = 6 / PARAMS.cells * between(0.6, 1.4);
+  }
+  laces.forEach((lace, i) => {
+    const at = i * 4, spot = U.uLacePlace;
+    if (!lace.active) { spot[at + 2] = 0; return; }
+    lace.age += STEP;
+    floatSpot(lace);
+    spot[at] = lace.x;
+    spot[at + 1] = lace.y;
+    spot[at + 3] = lace.age;
+    if (lace.age > 15) lace.active = false;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Mouse and touch stir the paint inside the artwork. A discreet dot replaces the cursor
+// ---------------------------------------------------------------------------
+const pointer = { x: 0, y: 0, sx: 0, sy: 0, inside: false, downX: 0, downY: 0, seen: -1e9, left: 0, top: 0 };
+const dot = $('dot'), panel = $('panel');
+let dotShown = false;
+
+function readPointer(event) {
+  pointer.x = (event.clientX - innerWidth / 2) / (side * PARAMS.frame);
+  pointer.y = (innerHeight / 2 - event.clientY) / (side * PARAMS.frame);
+  if (event.target !== canvas || Math.max(Math.abs(pointer.x), Math.abs(pointer.y)) > 0.56) { pointer.inside = false; return; }
+  if (!pointer.inside) { pointer.sx = pointer.x; pointer.sy = pointer.y; pointer.inside = true; }
+}
+addEventListener('pointermove', (event) => {
+  if (!event.isPrimary) return;
+  readPointer(event);
+  if (event.pointerType !== 'mouse') return;
+  pointer.left = event.clientX;
+  pointer.top = event.clientY;
+  pointer.seen = panel.contains(event.target) ? -1e9 : event.timeStamp;
+});
+canvas.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary) return;
+  if (event.pointerType !== 'mouse') pointer.inside = false;
+  readPointer(event);
+  pointer.downX = event.clientX;
+  pointer.downY = event.clientY;
+});
+canvas.addEventListener('pointerup', (event) => {
+  if (!event.isPrimary) return;
+  const moved = Math.hypot(event.clientX - pointer.downX, event.clientY - pointer.downY);
+  if (PARAMS.clickToPour && pointer.inside && event.button === 0 && moved < 6) startPour(pointer.x, pointer.y, 0.8);
+  if (event.pointerType !== 'mouse') pointer.inside = false;
+});
+canvas.addEventListener('pointercancel', () => { pointer.inside = false; });
+document.documentElement.addEventListener('pointerleave', () => { pointer.inside = false; pointer.seen = -1e9; });
+
+function followDot(now) {
+  const shown = now - pointer.seen < 3000;
+  if (shown) dot.style.transform = `translate(${pointer.left}px, ${pointer.top}px)`;
+  if (shown !== dotShown) dot.classList.toggle('on', dotShown = shown);
+}
+
+function updateStir() {
+  if (!pointer.inside || PARAMS.stir <= 0 || exporting) { U.uStir = 0; return; }
+  const k = 1 - Math.exp(-9 * STEP), dx = (pointer.x - pointer.sx) * k, dy = (pointer.y - pointer.sy) * k;
+  const path = U.uStirPath, speed = Math.hypot(dx, dy) / STEP, limit = Math.min(1, 0.80 / Math.max(speed, 1e-5)) / STEP;
+  path[0] = pointer.sx;
+  path[1] = pointer.sy;
+  path[2] = pointer.sx += dx;
+  path[3] = pointer.sy += dy;
+  U.uStirVelocity[0] = dx * limit;
+  U.uStirVelocity[1] = dy * limit;
+  U.uStir = Math.min(PARAMS.stir * 0.22, 1) * smoothstep(0.01, 0.12, speed);
+}
+
+// ---------------------------------------------------------------------------
+// Simulation
+// ---------------------------------------------------------------------------
+let time = 0, stepsSinceBake = 0, accumulator = 0, poured = false;
+
+function relax({ pressure }, weight) {
+  U.uWeight = weight;
+  plug('tPressure', pressure.read);
+  draw(passes.relax, pressure.write);
+  pressure.swap();
+}
+
+// One multigrid cycle, starting from the previous pressure
+function solvePressure() {
+  const last = grid.length - 1;
+  plug('tSource', grid[0].source);
+  SOFTEN.forEach((weight) => relax(grid[0], weight));
+  for (let i = 0; i < last; i++) {
+    const next = grid[i + 1];
+    plug('tPressure', grid[i].pressure.read);
+    draw(passes.restrict, next.source);
+    plug('tSource', next.source);
+    draw(i + 1 < last ? passes.first : passes.solve, next.pressure.read);
+  }
+  for (let i = last; i--;) {
+    const level = grid[i];
+    plug('tSource', level.source);
+    plug('tPressure', level.pressure.read);
+    plug('tCoarse', grid[i + 1].pressure.read);
+    draw(passes.rise, level.pressure.write);
+    level.pressure.swap();
+  }
+}
+
+function project(cycles) {
+  plug('tVelocity', velocity.read);
+  draw(passes.divergence, grid[0].source);
+  while (cycles--) solvePressure();
+  plug('tPressure', grid[0].pressure.read);
+  draw(passes.project, velocity.write);
+  velocity.swap();
+  plug('tVelocity', velocity.read);
+  draw(passes.smooth, smooth);
+}
+
+function bake() {
+  U.uTau = BAKE_STEPS * STEP;
+  U.uView = 1;
+  draw(passes.drift, drift);
+  draw(passes.bake, paint.write);
+  paint.swap();
+  plug('tPaint', paint.read);
+  const pouring = pours.some((pour) => pour.active);
+  if (pouring) draw(passes.pools, pools);
+  else if (poured) wipe(pools);
+  poured = pouring;
+  stepsSinceBake = 0;
+}
+
+// Pull on the shapes: they hold for a while, dilute, then come back
+function shapeReturn() {
+  const x = (U.uClock / PARAMS.cycle) % 1, held = 1 - smoothstep(0.16, 0.30, x) + smoothstep(0.62, 0.86, x);
+  return (0.05 + 1.65 * held * held) / Math.max(PARAMS.dilution, 0.02);
+}
+
+function simulate() {
+  U.uTime = time += STEP;
+  for (let i = 0; i < WAVES; i++) U.uWaves[i * 4 + 2] = (U.uWaves[i * 4 + 2] + U.uWaveSpeed[i] * STEP) % (Math.PI * 2);     // stays exact after hours of play
+  updatePours();
+  updateStir();
+
+  const turn = 0.09 * time + PARAMS.seed, push = STEP * 0.045 * PARAMS.plumes;
+  U.uPush[0] = Math.cos(turn) * push;
+  U.uPush[1] = Math.sin(turn) * push;
+  U.uFlow = BASE_FLOW * PARAMS.swirl;
+  U.uPaintAge = stepsSinceBake * STEP;
+  U.uFibers = PARAMS.fibers * smoothstep(0, 12, time);
+  plug('tVelocity', velocity.read);
+  draw(passes.velocity, velocity.write);
+  velocity.swap();
+  project(1);
+
+  if (PARAMS.glitter > 0) {
+    plug('tGlitter', glitter.read);
+    draw(passes.moveGlitter, glitter.write, Math.ceil(PARAMS.glitter / GLITTER_SIDE));
+    glitter.swap();
+  }
+  if (++stepsSinceBake >= BAKE_STEPS) bake();
+
+  U.uClock += STEP;
+  U.uReturn = shapeReturn();
+  plug('tShape', shape.read);
+  draw(passes.shapes, shape.write);
+  shape.swap();
+}
+
+function startComposition() {
+  random = createRandom(PARAMS.seed);
+  U.uSeed = PARAMS.seed % 97;
+  U.uClock = U.uPaintAge = time = stepsSinceBake = 0;
+  inkCounter = random();
+  pourTimer = 0;
+  laceTimer = 1.5;
+  pours.forEach((pour) => { pour.active = false; pour.age = 0; });
+  laces.forEach((lace) => { lace.active = false; });
+  createWaves();
+  draw(passes.startGlitter, glitter.read);
+  draw(passes.startPaint, paint.read);
+  U.uFlow = BASE_FLOW * PARAMS.swirl;
+  draw(passes.startVelocity, velocity.read);
+  project(3);
+  wipe(shape.read);             // the shapes start again from their drawing
+  wipe(pools);
+}
+
+// ---------------------------------------------------------------------------
+// Picture
+// ---------------------------------------------------------------------------
+let filmTime = 0, filmFrame = -1;
+
+function soften(maps, source, step) {
+  for (const [from, to, x, y] of [[source, maps.write, step, 0], [maps.write, maps.read, 0, step]]) {
+    U.uDirection[0] = x;
+    U.uDirection[1] = y;
+    plug('tMap', from);
+    draw(passes.blur, to);
+  }
+}
+
+function show() {
+  U.uTau = stepsSinceBake * STEP + accumulator;
+  U.uView = MARGIN / DOMAIN;
+  draw(passes.drift, drift);
+  draw(passes.surface, surface);
+  soften(soft, surface, 1.25 / 256);
+  soften(wide, soft.read, 1.6 / 128);
+  plug('tShape', shape.read);
+
+  const pixels = canvas.width, size = Math.round(pixels * PARAMS.frame), corner = Math.round((pixels - size) / 2);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, pixels, pixels);
+  use(passes.black);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 10);
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(corner - 1, corner - 1, size + 2, size + 2);
+  use(passes.collage);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (PARAMS.glitter > 0) {
+    plug('tGlitter', glitter.read);
+    gl.scissor(corner, corner, size, size);
+    gl.enable(gl.BLEND);
+    use(passes.flakes);
+    gl.drawArrays(gl.POINTS, 0, PARAMS.glitter);
+    gl.disable(gl.BLEND);
+  }
+  gl.disable(gl.SCISSOR_TEST);
+}
+
+function advance(dt) {
+  filmTime += dt;
+  const frame = Math.floor(filmTime * 14);          // the grain changes 14 times per second, like film
+  if (frame !== filmFrame) {
+    const r = createRandom((filmFrame = frame) + 11);
+    U.uFilmShift[0] = r();
+    U.uFilmShift[1] = r();
+  }
+  accumulator = Math.min(accumulator + dt * PARAMS.flowSpeed, MAX_STEPS * STEP);
+  while (accumulator >= STEP) {
+    simulate();
+    accumulator -= STEP;
+  }
+  U.uLead = accumulator;
+  U.uTwinkle += dt * PARAMS.twinkle;
+  show();
+}
+
+// ---------------------------------------------------------------------------
+// Colors, in OKLab: the hue turns without changing the perceived lightness
+// ---------------------------------------------------------------------------
+const toLinear = (v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+const toDisplay = (v) => v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+
+function toOklab(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+          1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+          0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+
+function toRgb([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+}
+const toHex = (lab) => '#' + toRgb(lab).map((v) => Math.round(toDisplay(Math.min(Math.max(v, 0), 1)) * 255).toString(16).padStart(2, '0')).join('');
+
+function turn([L, a, b], degrees) {
+  const t = degrees * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  return [L, a * c - b * s, a * s + b * c];
+}
+// A color too vivid for the screen loses just enough intensity
+function fit([L, a, b]) {
+  let k = 1;
+  while (k > 0 && toRgb([L, a * k, b * k]).some((v) => v < -0.0005 || v > 1.0005)) k -= 0.01;
+  return [L, a * k, b * k];
+}
+
+const palette = INKS.map(([, hex]) => toOklab(hex)), swatches = [];
+
+function updateColors() {
+  palette.forEach((ink, i) => {
+    const lab = fit(turn(ink, PARAMS.hue));
+    U.uInk.set(lab, i * 3);
+    if (swatches[i]) swatches[i].value = toHex(lab);
+  });
+  RAMPS.forEach((ink, i) => U.uRamp.set(U.uInk.subarray(ink * 3, ink * 3 + 3), i * 3));
+}
+
+function applyLook() {
+  Object.assign(U, {
+    uShift: PARAMS.colorShift, uSaturation: PARAMS.saturation, uContrast: PARAMS.contrast,
+    uMarble: PARAMS.marble, uRelief: PARAMS.relief, uEdgeInk: PARAMS.edgeInk, uGrain: PARAMS.grain, uStipple: PARAMS.stipple, uDust: PARAMS.dust,
+    uStreaks: PARAMS.streaks, uFlakeSize: PARAMS.glitterSize, uShine: PARAMS.glitterBrightness
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Video export: records the square in real time
+// ---------------------------------------------------------------------------
+const EXPORT_LABEL = 'Export video →';
+let recorder = null, exportStart = 0;
+
+function download(blob, name) {
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+function labelExport(text = EXPORT_LABEL, part = 0) {
+  exportButton.textContent = text;
+  exportButton.style.setProperty('--p', part * 100 + '%');
+}
+
+function exportVideo() {
+  if (exporting) { recorder.cancelled = true; recorder.stop(); return; }
+  const type = ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => window.MediaRecorder?.isTypeSupported(t));
+  if (!type) { labelExport("Can't export here, try Chrome"); return; }
+  exporting = true;
+  exportStart = performance.now();
+  layout();
+  const chunks = [];
+  recorder = new MediaRecorder(canvas.captureStream(60), { mimeType: type, videoBitsPerSecond: PARAMS.exportSize > 1100 ? 60e6 : 32e6 });
+  recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+  recorder.onstop = () => {
+    if (!recorder.cancelled) download(new Blob(chunks, { type }), 'UUU.' + (type.includes('mp4') ? 'mp4' : 'webm'));
+    exporting = false;
+    labelExport();
+    layout();
+  };
+  recorder.start(1000);
+}
+
+function followExport(now) {
+  const seconds = Math.max((now - exportStart) / 1000, 0);
+  if (seconds < PARAMS.exportSeconds) labelExport(`${Math.floor(seconds)} / ${PARAMS.exportSeconds} s · Stop`, seconds / PARAMS.exportSeconds);
+  else if (recorder.state !== 'inactive') recorder.stop();
+}
+
+// ---------------------------------------------------------------------------
+// Settings menu
+// ---------------------------------------------------------------------------
+function add(parent, tag, props = {}, ...children) {
+  const element = Object.assign(document.createElement(tag), props);
+  element.append(...children);
+  parent?.append(element);
+  return element;
+}
+const section = (title) => add(add(panel, 'details', {}, add(null, 'summary', { textContent: title })), 'div');
+
+function slider(box, label, key, min, max, step, changed, { unit = '', magnet = 0 } = {}) {
+  const start = PARAMS[key], digits = (String(step).split('.')[1] || '').length;
+  const value = add(null, 'input', { className: 'v', inputMode: 'decimal', ariaLabel: label + ', value' });
+  const range = add(null, 'input', { type: 'range', min, max, step, ariaLabel: label });
+  const row = add(box, 'div', { className: 'ctl' }, add(null, 'span', { textContent: label }), value, range);
+  const write = (v) => {
+    range.value = PARAMS[key] = +Math.min(Math.max(v, min), max).toFixed(digits);
+    range.style.setProperty('--p', (PARAMS[key] - min) / (max - min) * 100 + '%');
+    value.value = PARAMS[key] + unit;
+    row.classList.toggle('mod', PARAMS[key] !== start);
+    changed?.();
+  };
+  range.oninput = () => write(Math.abs(range.value) < magnet && range.matches(':active') ? 0 : +range.value);
+  range.ondblclick = () => write(start);              // double-click: starting value
+  value.onfocus = () => value.select();
+  value.onchange = () => { const v = parseFloat(value.value.replace(',', '.')); write(Number.isNaN(v) ? PARAMS[key] : v); };
+  value.onkeydown = (event) => { if (event.key === 'Enter') value.blur(); };
+  write(start);
+  return range;
+}
+
+function choice(box, label, key, options, changed) {
+  add(box, 'p', { className: 'lb', textContent: label });
+  const row = add(box, 'div', { className: 'seg', role: 'group', ariaLabel: label });
+  const buttons = Object.entries(options).map(([text, value]) => add(row, 'button', { type: 'button', textContent: text, value, onclick() { PARAMS[key] = value; mark(); changed?.(); } }));
+  const mark = () => buttons.forEach((button) => { button.ariaPressed = String(+button.value === PARAMS[key]); });
+  mark();
+}
+
+const exportButton = add(panel, 'button', { type: 'button', className: 'go', onclick: exportVideo });
+labelExport();
+choice(panel, 'Export size', 'exportSize', { 1080: 1080, 1440: 1440, 2160: 2160 });
+choice(panel, 'Export length', 'exportSeconds', { '15 s': 15, '30 s': 30, '60 s': 60, '2 min': 120 });
+const actions = add(panel, 'div', { className: 'two' });
+add(actions, 'button', { type: 'button', textContent: 'PNG image', onclick() { show(); canvas.toBlob((blob) => download(blob, 'UUU.png')); } });
+add(actions, 'button', { type: 'button', textContent: 'New pour', onclick() { PARAMS.seed = 1 + Math.floor(Math.random() * 9999); startComposition(); } });
+
+const colors = section('Colors'), row = add(colors, 'div', { className: 'inks' });
+INKS.forEach(([name], i) => swatches.push(add(row, 'input', {
+  type: 'color', title: name, ariaLabel: name,
+  oninput() { palette[i] = turn(toOklab(this.value), -PARAMS.hue); updateColors(); paintWheel(); }
+})));
+slider(colors, 'Saturation', 'saturation', 0, 1.6, 0.01, applyLook);
+slider(colors, 'Contrast', 'contrast', 0, 1.6, 0.01, applyLook);
+slider(colors, 'Color shift', 'colorShift', 0, 1, 0.01, applyLook);
+const hue = slider(colors, 'Hue', 'hue', -180, 180, 1, updateColors, { unit: '°', magnet: 5 });
+hue.parentNode.classList.add('hue');
+// The track shows the color that orange, the dominant ink, will take
+function paintWheel() {
+  hue.style.setProperty('--track', `linear-gradient(90deg, ${Array.from({ length: 25 }, (_, i) => toHex(fit(turn(palette[ORANGE], i * 15 - 180)))).join(', ')})`);
+}
+paintWheel();
+
+const shapes = section('Shapes');
+slider(shapes, 'Dilution', 'dilution', 0, 3, 0.01);
+slider(shapes, 'Re-form every', 'cycle', 10, 90, 1, null, { unit: ' s' });
+
+const print = section('Print');
+slider(print, 'Artwork size', 'frame', 0.4, 1, 0.01, layout);
+slider(print, 'Marbling', 'marble', 0, 1.6, 0.01, applyLook);
+slider(print, 'Grain', 'grain', 0, 2, 0.01, applyLook);
+slider(print, 'Gradient grain', 'stipple', 0, 0.3, 0.005, applyLook);
+slider(print, 'Dust', 'dust', 0, 2, 0.01, applyLook);
+slider(print, 'Glitter', 'glitter', 0, GLITTER_SIDE * GLITTER_SIDE, 100);
+slider(print, 'Glitter size', 'glitterSize', 0.4, 3, 0.01, applyLook);
+slider(print, 'Glitter brightness', 'glitterBrightness', 0, 2, 0.01, applyLook);
+slider(print, 'Relief', 'relief', 0, 1, 0.01, applyLook);
+
+const paintBox = section('Paint');
+slider(paintBox, 'Speed', 'flowSpeed', 0, 3, 0.01);
+slider(paintBox, 'Swirl', 'swirl', 0, 3, 0.01);
+slider(paintBox, 'Swirl size', 'swirlSize', 0.5, 2, 0.01, updateWaveSize);
+slider(paintBox, 'Plumes', 'plumes', 0, 3, 0.01);
+slider(paintBox, 'Pool size', 'poolSize', 0.08, 0.45, 0.01);
+slider(paintBox, 'Streaks', 'streaks', 0, 2, 0.01, applyLook);
+slider(paintBox, 'Fibers', 'fibers', 0, 2, 0.01);
+slider(paintBox, 'Cells', 'cells', 0, 3, 0.01);
+slider(paintBox, 'Mouse stir', 'stir', 0, 3, 0.01);
+add(paintBox, 'label', { className: 'chk' }, 'Click to pour', add(null, 'input', { type: 'checkbox', checked: PARAMS.clickToPour, onchange() { PARAMS.clickToPour = this.checked; } }));
+choice(paintBox, 'Resolution', 'detail', { 720: 720, 1080: 1080, 1440: 1440, 2160: 2160 }, layout);
+
+const menu = $('menu');
+function toggleMenu() {
+  panel.hidden = !panel.hidden;
+  menu.ariaExpanded = String(!panel.hidden);
+}
+menu.addEventListener('click', toggleMenu);
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !panel.hidden) { toggleMenu(); menu.focus(); }
+  if (event.key === 'f' && !panel.contains(event.target)) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+});
+
+// ---------------------------------------------------------------------------
+// Loop
+// ---------------------------------------------------------------------------
+let lastTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.066);
+  lastTime = now;
+  advance(dt);
+  followDot(now);
+  if (exporting) followExport(now);
+}
+
+updateColors();
+applyLook();
+layout();
+startComposition();
+addEventListener('resize', layout);
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
